@@ -58,27 +58,75 @@
     document.write(blurbs[Math.floor(Math.random() * blurbs.length)]);
 })();
 </script></p>
-<p class=estimate>4 min</p>
-<p>An interactive switch-level digital circuit simulator running entirely in the browser.
-You can access it <a href="https://seggiani-luca.github.io/switch-sim/">here</a>.
-Powered by a C simulator compiled to <a href="https://webassembly.org/">WASM</a> and an interactive schematic editor.</p>
-<p><img src="/pics/switch-sim/screen.png" alt="an 8 to 1 multiplexer" /></p>
-<p>Conventional simulators either:</p>
+<p class=estimate>6 min</p>
+<p><img src="/pics/switch-sim/screen.png" alt="muxes galore" /></p>
+<p>An interactive switch-level digital circuit simulator running entirely in the browser.</p>
+<p>Try it live <a href="https://seggiani-luca.github.io/switch-sim/">here</a>!</p>
+<p>Powered by a C simulation engine compiled to <a href="https://webassembly.org/">WebAssembly</a> and an interactive SVG schematic editor.</p>
+<p>Conventional simulators typically fall into one of two extremes:</p>
 <ul>
-<li>Model logic gates as abstract boolean functions, focusing on the digital logic side of things;</li>
-<li>Model transistors in a physically accurate way, solving differential equations which become way too clunky for big circuits.</li>
+<li><strong>Gate-level simulators</strong>: Model logic gates as abstract boolean functions, abstracting away physical transistor dynamics, impedance, and bidirectional signal flow.</li>
+<li><strong>SPICE-level simulators</strong>: Model transistors via continuous differential equations, which are physically accurate but computationally heavy and unwieldy for large digital designs.</li>
 </ul>
-<p><strong>switch-sim</strong> sits in-between, modeling digital circuits at the transistor level using CMOS switches (NMOS and PMOS MOSFETs), signal strength degradation, high-impedance states, and bus contention.</p>
+<p><strong>switch-sim</strong> bridges this gap. It models digital systems at the switch level using CMOS primitives (NMOS and PMOS transistors), explicit drive strengths, capacitive charge retention, signal degradation across imperfect switches, and bus contention.</p>
 <h2>Features</h2>
 <ul>
-<li><strong>Transistor-level simulation</strong>: logic gates and sequential circuits are built directly from CMOS or passgate primitives: PMOS and NMOS transistors, pull-up/pull-down resistors, power supplies, and grounds;</li>
-<li><strong>6-valued logic</strong>: resolvee signal logic and drive strength with <strong>High</strong>, <strong>Low</strong>, <strong>Weak High</strong>, <strong>Weak Low</strong>, <strong>Floating</strong> and <strong>Unknown</strong> values;</li>
-<li><strong>Hierarchical subcircuits</strong>: any circuit with named I/O ports can be packaged into a recursive <strong>IC</strong> (<em>Integrated Circuit</em>) block, with an observable internal state;</li>
-<li><strong>Interactive schematic editor</strong>: allows for SVG circuit drawing and rendering, and interactive pin switching;</li>
-<li><strong>Serialization format</strong>: exports and imports circuits as clean, human-readable JSON files.</li>
+<li><strong>Switch-Level Simulation</strong>: Build circuits directly from transistor primitives: PMOS and NMOS MOSFETs, pull-up and pull-down resistors, constant voltage sources ($V_{DD}$), and grounds ($GND$).</li>
+<li><strong>Decoupled Value &amp; Strength Modeling</strong>: Clean separation between logical voltage values (<code>VALUE_L</code>, <code>VALUE_H</code>, <code>VALUE_X</code>) and discrete electrical drive strengths (<code>STRENGTH_DRIVEN</code>, <code>STRENGTH_NORMAL</code>, <code>STRENGTH_PULLED</code>, <code>STRENGTH_CHARGE</code>).</li>
+<li><strong>Physical Conduction &amp; Threshold Degradation</strong>: Real-world switch behaviors are modeled natively: NMOS transistors pass weak logic high ($V_{DD} - V_{th}$), PMOS transistors pass weak logic low ($|V_{tp}|$), and resistors pull with intermediate strength.</li>
+<li><strong>State Retention &amp; Sequential Networks</strong>: Charge decay and capacitive storage (<code>STRENGTH_CHARGE</code>) allow dynamic memory and static cross-coupled feedback to retain state, enabling simulation of latches, edge-triggered flip-flops, registers, counters, and memory cells.</li>
+<li><strong>Hierarchical Subcircuits</strong>: Any schematic with named I/O ports can be packaged into an Integrated Circuit (<strong>IC</strong>) block, nested recursively, and inspected in-place.</li>
+<li><strong>Extensive Standard Library</strong>: Includes over 30 pre-built ICs across arithmetic, encoders, decoders, latches, flip-flops, and pass-transistor logic.</li>
+<li><strong>Interactive Schematic Editor</strong>: Smooth vector SVG canvas featuring live signal color-coding, wire splitting, crossover jumps, interactive pin toggling, and JSON import/export.</li>
 </ul>
-<p>An included library includes pre-built CMOS gates (<code>NOT</code>, <code>NAND</code>, <code>NOR</code>, ...) ready to place.</p>
-<h2>Signal States &amp; Color Coding</h2>
+<h2>Signal Model &amp; Color Coding</h2>
+<p>Every node in the circuit holds a <strong>Logic Value</strong> and an electrical <strong>Drive Strength</strong>:</p>
+<h3>Logic Values (<code>NodeValue</code>)</h3>
+<ul>
+<li><code>VALUE_L</code> ($0$): Low voltage / Ground.</li>
+<li><code>VALUE_H</code> ($1$): High voltage / $V_{DD}$.</li>
+<li><code>VALUE_X</code> ($X$): Unknown logic level or signal contention (opposing drivers fighting).</li>
+</ul>
+<h3>Drive Strengths (<code>NodeStrength</code>)</h3>
+<p>Signals resolve hierarchically according to a 4-level strength ladder:</p>
+<table>
+<thead>
+<tr>
+<th>Strength</th>
+<th>Level</th>
+<th>Typical Origin</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>STRENGTH_DRIVEN</code></td>
+<td>4</td>
+<td>$V_{DD}$ Source, $GND$ Ground</td>
+<td>Infinite-capacity ideal power rails. Cannot be overpowered.</td>
+</tr>
+<tr>
+<td><code>STRENGTH_NORMAL</code></td>
+<td>3</td>
+<td>Active CMOS Channels</td>
+<td>Full-strength conduction through an unobstructed transistor (NMOS pulling low, PMOS pulling high).</td>
+</tr>
+<tr>
+<td><code>STRENGTH_PULLED</code></td>
+<td>2</td>
+<td>Pull-Up / Pull-Down Resistors</td>
+<td>Intermediate resistive drive strength. Overpowers stored charge, but yields to active CMOS drivers.</td>
+</tr>
+<tr>
+<td><code>STRENGTH_CHARGE</code></td>
+<td>1</td>
+<td>Stored Charge / Degraded Passes</td>
+<td>Residual capacitive charge on floating nodes, or degraded logic passed through an imperfect switch (NMOS passing high, PMOS passing low).</td>
+</tr>
+</tbody>
+</table>
+<h3>Wire Color Coding</h3>
+<p>The canvas renders wire segments according to their resolved logic level and drive strength:</p>
 <table>
 <thead>
 <tr>
@@ -86,54 +134,124 @@ Powered by a C simulator compiled to <a href="https://webassembly.org/">WASM</a>
 <th>Logic Level</th>
 <th>Drive Strength</th>
 <th>Wire Color</th>
-<th>Description</th>
+<th>Visual Preview</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>NODE_HIGH</code></td>
-<td>High ($1$)</td>
-<td>Full</td>
-<td>🟢 Green (<code>#2ecc71</code>)</td>
-<td>Direct connection to voltage source ($V_{DD}$)</td>
-</tr>
-<tr>
-<td><code>NODE_HIGH_WEAK</code></td>
-<td>High ($1$)</td>
-<td>Weak</td>
-<td>🟢 Dark Green (<code>#0e7c41</code>)</td>
-<td>Pulled high via resistor or passed through NMOS</td>
-</tr>
-<tr>
-<td><code>NODE_LOW</code></td>
+<td><strong>Full Low</strong></td>
 <td>Low ($0$)</td>
-<td>Full</td>
-<td>🔴 Red (<code>#e74c3c</code>)</td>
-<td>Direct connection to Ground ($GND$)</td>
+<td><code>DRIVEN</code> / <code>NORMAL</code> / <code>PULLED</code></td>
+<td><code>#e74c3c</code></td>
+<td>🔴 Bright Red</td>
 </tr>
 <tr>
-<td><code>NODE_LOW_WEAK</code></td>
+<td><strong>Weak Low</strong></td>
 <td>Low ($0$)</td>
-<td>Weak</td>
-<td>🔴 Dark Red (<code>#972c0c</code>)</td>
-<td>Pulled low via resistor or passed through PMOS</td>
+<td><code>CHARGE</code> (Stored / Degraded)</td>
+<td><code>#972c0c</code></td>
+<td>🔴 Dark Red</td>
 </tr>
 <tr>
-<td><code>NODE_FLOATING</code></td>
-<td>Hi-Z</td>
-<td>None</td>
-<td>🟡 Yellow (<code>#f1c40f</code>)</td>
-<td>Disconnected / high-impedance net</td>
+<td><strong>Full High</strong></td>
+<td>High ($1$)</td>
+<td><code>DRIVEN</code> / <code>NORMAL</code> / <code>PULLED</code></td>
+<td><code>#2ecc71</code></td>
+<td>🟢 Bright Green</td>
 </tr>
 <tr>
-<td><code>NODE_UNKNOWN</code></td>
-<td>Unknown</td>
-<td>Contention</td>
-<td>⚪ Gray (<code>#cccccc</code>)</td>
-<td>Signal contention or undetermined logic level</td>
+<td><strong>Weak High</strong></td>
+<td>High ($1$)</td>
+<td><code>CHARGE</code> (Stored / Degraded)</td>
+<td><code>#0e7c41</code></td>
+<td>🟢 Dark Green</td>
+</tr>
+<tr>
+<td><strong>Contention / Unknown</strong></td>
+<td>Unknown ($X$)</td>
+<td>Any</td>
+<td><code>#cccccc</code></td>
+<td>⚪ Light Gray</td>
 </tr>
 </tbody>
 </table>
+<h2>Conduction &amp; Propagation Rules</h2>
+<p>Signal propagation through channels and dipoles follows strict physical rules:</p>
+<ol>
+<li>
+<p><strong>Threshold Degradation</strong>:</p>
+<ul>
+<li>An <strong>NMOS</strong> conducting <code>VALUE_L</code> passes it at up to <code>STRENGTH_NORMAL</code> (strong 0).</li>
+<li>An <strong>NMOS</strong> conducting <code>VALUE_H</code> suffers a threshold drop ($V_{DD} - V_{th}$) and degrades to <code>STRENGTH_CHARGE</code> (weak 1).</li>
+<li>A <strong>PMOS</strong> conducting <code>VALUE_H</code> passes it at up to <code>STRENGTH_NORMAL</code> (strong 1).</li>
+<li>A <strong>PMOS</strong> conducting <code>VALUE_L</code> suffers a threshold drop ($|V_{tp}|$) and degrades to <code>STRENGTH_CHARGE</code> (weak 0).</li>
+<li>A <strong>Pull-Up Resistor</strong> pulls high at <code>STRENGTH_PULLED</code>, but passes low at <code>STRENGTH_CHARGE</code>.</li>
+<li>A <strong>Pull-Down Resistor</strong> pulls low at <code>STRENGTH_PULLED</code>, but passes high at <code>STRENGTH_CHARGE</code>.</li>
+</ul>
+</li>
+<li>
+<p><strong>Conduction Resolution</strong>:</p>
+<ul>
+<li><strong>Matching Values</strong>: Signals reinforce each other; the higher strength propagates to the weaker node.</li>
+<li><strong>Opposing Values (Overpowering)</strong>: The higher effective strength overwrites the lower strength (e.g. an active <code>STRENGTH_NORMAL</code> driver easily overpowers residual <code>STRENGTH_CHARGE</code> or <code>STRENGTH_PULLED</code>).</li>
+<li><strong>Opposing Values (Contention)</strong>: Two opposing signals of equal effective strength cannot resolve, causing contention $\to$ both nodes burn and resolve to <code>VALUE_X</code>.</li>
+</ul>
+</li>
+</ol>
+<h2>How Simulation Works</h2>
+<p>Simulation is executed via a two-phase relaxation solver in C:</p>
+<pre><code>                  ┌──────────────────────────────┐
+                  │      forceValues()           │
+                  │  (Drive VDD/GND rails)       │
+                  └──────────────┬───────────────┘
+                                 │
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │    propagatePorts()          │
+                  │  (Initial port settling)     │
+                  └──────────────┬───────────────┘
+                                 │
+                                 ▼
+                  ┌──────────────────────────────┐
+                  │    updateMosGates()          │
+                  │  (Initial gate evaluation)   │
+                  └──────────────┬───────────────┘
+                                 │
+         ┌───────────────────────┴───────────────────────┐
+         ▼                                               │
+┌──────────────────────────────┐                         │
+│   resetPropagation()         │                         │
+│ (Demote NORMAL -&gt; CHARGE)    │                         │
+└──────────────┬───────────────┘                         │
+               │                                         │
+               ▼                                         │
+┌──────────────────────────────┐                         │
+│  Inner Propagation Loop:     │                         │
+│  - propagateMosChannels()    │◄────────┐               │
+│  - propagatePorts()          │         │ (Up to 100    │
+│  - propagateDipoles()        │─────────┘  sub-steps)   │
+└──────────────┬───────────────┘                         │
+               │                                         │
+               ▼                                         │
+┌──────────────────────────────┐                         │ (Up to 1000
+│   updateMosGates()           │                         │  iterations)
+│ (Re-evaluate MOS conduction) │                         │
+└──────────────┬───────────────┘                         │
+               │                                         │
+       Gates changed?                                    │
+        ├── Yes ─────────────────────────────────────────┘
+        └── No (Converged!)
+               │
+               ▼
+   [Write back states to SVG]
+</code></pre>
+<h3>State Retention in Sequential Logic</h3>
+<ol>
+<li><strong>Charge Demotion (<code>resetPropagation</code>)</strong>: At the start of each relaxation cycle, nodes holding <code>STRENGTH_NORMAL</code> from the previous step are demoted to <code>STRENGTH_CHARGE</code>. They preserve their logical state ($0$ or $1$) as dynamic capacitive charge.</li>
+<li><strong>Sequential Memory</strong>: In cross-coupled latches (e.g. SR latches or D flip-flops), stored charge on gate capacitances maintains transistor conduction, which actively regenerates <code>STRENGTH_NORMAL</code> on each step.</li>
+<li><strong>Overwriting State</strong>: When new inputs arrive (such as a clock edge or reset pulse), active drivers (<code>STRENGTH_NORMAL</code>) overpower stored weak charges (<code>STRENGTH_CHARGE</code>) cleanly without false contention.</li>
+<li><strong>Schematic State Persistence</strong>: When the schematic is modified or recompiled, <code>netlist.js</code> preserves existing wire states (<code>wire.value</code>) across compilation boundaries via <code>sim.setNodeValue()</code>, ensuring circuits do not reset when drawing or moving components.</li>
+</ol>
 <h2>Controls &amp; Keyboard Shortcuts</h2>
 <h3>Editor Tools</h3>
 <table>
@@ -153,32 +271,32 @@ Powered by a C simulator compiled to <a href="https://webassembly.org/">WASM</a>
 <tr>
 <td><kbd>m</kbd></td>
 <td><strong>Move</strong></td>
-<td>Click and drag any component, wire, port, or subcircuit on the canvas.</td>
+<td>Drag components, wires, ports, or subcircuit blocks across the grid.</td>
 </tr>
 <tr>
 <td><kbd>d</kbd></td>
 <td><strong>Delete</strong></td>
-<td>Click on any element (component, wire segment, port, or subcircuit) to remove it.</td>
+<td>Click any element (transistor, wire segment, port, or IC) to delete it.</td>
 </tr>
 <tr>
 <td><kbd>Shift</kbd> + <kbd>p</kbd></td>
 <td><strong>Port</strong></td>
-<td>Opens a modal to place a named <code>Input</code> or <code>Output</code> port.</td>
+<td>Open a dialog to place a named <code>Input</code> or <code>Output</code> port.</td>
 </tr>
 <tr>
 <td><kbd>f</kbd></td>
 <td><strong>Fiddle</strong></td>
-<td><strong>Interactive mode</strong>: Click an input port to toggle its state ($0 \leftrightarrow 1$). Click a subcircuit IC to enter and inspect its internal schematic.</td>
+<td><strong>Interactive mode</strong>: Click an input port to toggle its state ($0 \leftrightarrow 1$). Click a subcircuit IC block to enter and inspect its internal schematic.</td>
 </tr>
 <tr>
 <td><kbd>s</kbd></td>
 <td><strong>Subcircuit</strong></td>
-<td>Import any saved <code>.json</code> circuit file and place it on the canvas as an IC block.</td>
+<td>Import an external <code>.json</code> circuit file and place it on the canvas as an IC block.</td>
 </tr>
 <tr>
 <td><kbd>Esc</kbd></td>
 <td><strong>Cancel / Back</strong></td>
-<td>Cancels the active dragging/drawing action, or navigates up one level in the subcircuit hierarchy.</td>
+<td>Cancel active dragging/drawing, or navigate up one level in the subcircuit hierarchy.</td>
 </tr>
 </tbody>
 </table>
@@ -195,125 +313,119 @@ Powered by a C simulator compiled to <a href="https://webassembly.org/">WASM</a>
 <tr>
 <td><kbd>p</kbd></td>
 <td><strong>PMOS</strong></td>
-<td>p-channel MOSFET. Conducts when gate is <code>LOW</code>. Source: $(+1, +1)$, Gate: $(-1, 0)$, Drain: $(+1, -1)$.</td>
+<td>p-channel MOSFET. Conducts when gate is <code>LOW</code>. Terminals: Source $(+1, +1)$, Gate $(-1, 0)$, Drain $(+1, -1)$.</td>
 </tr>
 <tr>
 <td><kbd>n</kbd></td>
 <td><strong>NMOS</strong></td>
-<td>n-channel MOSFET. Conducts when gate is <code>HIGH</code>. Source: $(+1, -1)$, Gate: $(-1, 0)$, Drain: $(+1, +1)$.</td>
+<td>n-channel MOSFET. Conducts when gate is <code>HIGH</code>. Terminals: Source $(+1, -1)$, Gate $(-1, 0)$, Drain $(+1, +1)$.</td>
 </tr>
 <tr>
 <td><kbd>v</kbd></td>
 <td><strong>Source</strong></td>
-<td>5V constant voltage supply ($V_{DD}$ / Logic 1).</td>
+<td>Constant $+5\text{V}$ voltage supply ($V_{DD}$ / Logic 1).</td>
 </tr>
 <tr>
 <td><kbd>g</kbd></td>
 <td><strong>Ground</strong></td>
-<td>Ground chassis terminal (0V / Logic 0).</td>
+<td>Constant $0\text{V}$ ground reference ($GND$ / Logic 0).</td>
 </tr>
 <tr>
 <td><kbd>r</kbd></td>
 <td><strong>Resistor</strong></td>
-<td>Automatically detected as a pull-up or pull-down resistor based on its net connectivity.</td>
+<td>Passive resistor. Automatically detected as pull-up or pull-down based on its terminal connections.</td>
 </tr>
 </tbody>
 </table>
-<h2>Architecture</h2>
-<p>The project is split into two primary layers:</p>
+<h2>Standard Component Library</h2>
+<p>The built-in library (<code>static/lib/</code>) contains categorized, ready-to-place subcircuits:</p>
+<ul>
+<li><strong>CMOS Logic</strong>: <code>NOT</code>, <code>NAND</code>, <code>NAND-3</code>, <code>NOR</code>, <code>AND</code>, <code>OR</code>, <code>Tristate NOT</code>.</li>
+<li><strong>Passgate Logic</strong>: Multiplexers (<code>2:1</code>, <code>4:1</code>, <code>8:1</code>), Demultiplexers (<code>1:2</code>, <code>1:4</code>, <code>1:8</code>), <code>XOR</code>, <code>XNOR</code>, Transmission Gate.</li>
+<li><strong>Latches</strong>: <code>SR Latch</code> (NOR-based and NAND-based), <code>Gated SR Latch</code>, <code>D Latch</code>.</li>
+<li><strong>Flip-Flops</strong>: Master-Slave <code>D Flip-Flop</code>, Edge-Triggered <code>7474 D Flip-Flop</code>, <code>JK Flip-Flop</code>, <code>T Flip-Flop</code>.</li>
+<li><strong>Arithmetic</strong>: <code>Half Adder</code>, <code>Full Adder</code>, <code>2-bit Adder</code>, <code>4-bit Adder</code>, <code>8-bit Adder</code>, <code>BCD Incrementer</code>.</li>
+<li><strong>Encoders &amp; Decoders</strong>: Encoders (<code>2:1</code>, <code>4:2</code>, <code>8:3</code>), Decoders (<code>1:2</code>, <code>1:4</code>, <code>1:8</code>).</li>
+</ul>
+<h2>Project Structure</h2>
 <pre><code>switch-sim/
 ├── src/                      # C Simulation Engine
-│   ├── export.h              # Emscripten export declarations
-│   ├── netlist/              # In-memory netlist data structures
+│   ├── export.h              # WebAssembly symbol export macros
+│   ├── log/                  # Diagnostic event logging
+│   │   ├── log.h
+│   │   └── log.c
+│   ├── netlist/              # In-memory circuit graph &amp; components
 │   │   ├── netlist.h
 │   │   └── netlist.c
-│   └── simulation/           # Switch-level relaxation solver
+│   └── simulation/           # Switch-level relaxation solver &amp; conduction
 │       ├── simulation.h
 │       └── simulation.c
 ├── static/                   # Web Application
-│   ├── index.html            # Main UI shell
+│   ├── index.html            # UI markup and dialogs
 │   ├── favicon.svg
 │   ├── css/
-│   │   └── styles.css        # UI styling &amp; color definitions
+│   │   └── styles.css        # Canvas and layout styling
 │   ├── js/
 │   │   ├── app.js            # App lifecycle and event wiring
 │   │   ├── model/
-│   │   │   └── circuit.js    # Canvas circuit model and geometry
+│   │   │   └── circuit.js    # Circuit data model, geometry, serialization
 │   │   ├── interface/
-│   │   │   ├── editor.js     # Editing tools and event dispatch
-│   │   │   └── renderer.js   # SVG drawing and icon rendering
+│   │   │   ├── editor.js     # Tool state machine and input handlers
+│   │   │   └── renderer.js   # SVG canvas renderer and icon drawing
 │   │   └── simulation/
-│   │       ├── simulator.js  # WASM wrapper and C API bindings
-│   │       └── netlist.js    # Net connectivity extraction &amp; netlist compiler
-│   ├── lib/                  # Predefined IC library
-│   │   ├── not.json
-│   │   ├── nand.json
-│   │   ├── nor.json
-│   │   ├── index.py          # Catalog index generator
+│   │       ├── simulator.js  # WASM JavaScript wrapper and memory marshalling
+│   │       └── netlist.js    # Net extraction and WASM netlist compiler
+│   ├── lib/                  # Pre-built standard component library
+│   │   ├── cmos/             # CMOS arithmetic, logic, latches, flip-flops
+│   │   ├── passgate/         # Transmission-gate MUX, DEMUX, and logic
+│   │   ├── index.py          # Library catalog index generator
 │   │   └── index.json
 │   └── wasm/                 # Compiled WebAssembly binary &amp; JS glue
 │       ├── simulatorWasm.wasm
 │       └── simulatorWasm.js
 ├── Makefile                  # Build orchestration
-└── eslint.config.js          # Linter configuration
+└── eslint.config.js          # ESLint configuration
 </code></pre>
-<h3>How the Simulation Works</h3>
-<ol>
-<li><strong>Net extraction</strong>: when a schematic changes, <code>netlist.js</code> performs a flood-fill traversal across connected wire coordinates to cluster wire segments into discrete electrical nets;</li>
-<li><strong>WASM compilation</strong>: the frontend instantiates a C <code>Circuit</code> in WASM memory via <code>simulator.js</code>, mapping all schematic elements (MOS transistors, resistors, supply rails, and subcircuit port couplings) to C nodes and component descriptors;</li>
-<li><strong>Switch-level relaxation algorithm</strong>: this happens in steps.
-<ul>
-<li>Fixed power rails (<code>COMPONENT_SOURCE</code> and <code>COMPONENT_GROUND</code>) are driven to their nodes;</li>
-<li>MOS transistor gate voltages are evaluated to set channel states (<code>MOS_ON</code>, <code>MOS_OFF</code>, or <code>MOS_UNKNOWN</code>);</li>
-<li>Channels and dipoles propagate signals bidirectionally between source and drain according to transistor conduction and strength rules;</li>
-<li>Strong drivers override weak drivers; conflicting drivers of identical strength resolve to <code>NODE_UNKNOWN</code>;</li>
-<li>The loop iterates until the network reaches a steady state (relaxation convergence) or hits <code>MAX_SIM_ITERS</code> (1000).</li>
-</ul>
-</li>
-<li><strong>State writeback</strong>: node voltages are queried across the WASM boundary and mapped back onto the schematic wires, updating line colors and port LEDs in SVG.</li>
-</ol>
 <h2>Getting Started</h2>
 <h3>Prerequisites</h3>
 <ul>
-<li><a href="https://emscripten.org/">Emscripten SDK</a> (<code>emcc</code>) — required to compile C source code to WebAssembly;</li>
-<li><a href="https://www.python.org/">Python 3</a> — required for running the local HTTP server and building the library index;</li>
-<li>A <em>browser</em> (duh?).</li>
+<li><a href="https://emscripten.org/">Emscripten SDK</a> (<code>emcc</code>) — required to compile C code into WebAssembly.</li>
+<li><a href="https://www.python.org/">Python 3</a> — for catalog indexing and serving the local development server.</li>
 </ul>
 <h3>Building &amp; Running</h3>
 <ol>
 <li>
 <p><strong>Clone the repository</strong>:</p>
-<pre><code class="language-bash">git clone https://github.com/your-username/switch-sim.git
+<pre><code class="language-bash">git clone https://github.com/seggiani-luca/switch-sim.git
 cd switch-sim
 </code></pre>
 </li>
 <li>
-<p><strong>Compile WebAssembly &amp; Build component library</strong>:</p>
+<p><strong>Compile WebAssembly &amp; Generate Library Index</strong>:</p>
 <pre><code class="language-bash">make
 </code></pre>
-<p>This invokes <code>emcc</code> to produce <code>static/wasm/simulatorWasm.wasm</code> and <code>static/wasm/simulatorWasm.js</code>, and runs <code>index.py</code> to index the standard gate library.</p>
+<p>This compiles <code>src/**/*.c</code> into <code>static/wasm/simulatorWasm.wasm</code> and <code>static/wasm/simulatorWasm.js</code>, then runs <code>index.py</code> to index the library components.</p>
 </li>
 <li>
-<p><strong>Start the server</strong>:</p>
+<p><strong>Launch the development server</strong>:</p>
 <pre><code class="language-bash">make serve
 </code></pre>
-<p>This starts a local Python HTTP server serving the <code>static/</code> directory.</p>
 </li>
 <li>
-<p><strong>Open in browser</strong>:
-navigate to <a href="http://localhost:8000">http://localhost:8000</a> in any modern browser supporting WASM and ES Modules.</p>
+<p><strong>Open in your browser</strong>:
+Navigate to <a href="http://localhost:8000">http://localhost:8000</a>.</p>
 </li>
 </ol>
-<h2>Additional Make Targets</h2>
+<h3>Make Targets</h3>
 <ul>
-<li><code>make wasm</code>: Recompiles only the C source files into WebAssembly;</li>
-<li><code>make index</code>: Regenerates <code>static/lib/index.json</code> from JSON files in <code>static/lib/</code>;</li>
-<li><code>make clean</code>: Deletes the generated <code>static/wasm/</code> directory;</li>
-<li><code>make format</code>: Formats JS, HTML, and CSS files using <code>prettier</code>, and C/H files using <code>clang-format</code>.</li>
+<li><code>make wasm</code>: Recompiles the C simulator engine to WebAssembly.</li>
+<li><code>make index</code>: Regenerates <code>static/lib/index.json</code> from JSON files in the library.</li>
+<li><code>make serve</code>: Starts a local HTTP server serving the <code>static/</code> directory.</li>
+<li><code>make clean</code>: Removes generated WASM output files.</li>
+<li><code>make format</code>: Auto-formats code (<code>clang-format</code> for C/H, <code>prettier</code> for JS/CSS/HTML).</li>
 </ul>
 <h2>Circuit File Format</h2>
-<p>Circuits are saved as plain JSON objects.
-Below is the structure:</p>
+<p>Circuits are stored as human-readable JSON files:</p>
 <pre><code class="language-json">{
   &quot;name&quot;: &quot;NOT&quot;,
   &quot;description&quot;: &quot;CMOS inverting gate&quot;,
@@ -333,7 +445,7 @@ Below is the structure:</p>
   &quot;subcircuits&quot;: []
 }
 </code></pre>
-<p>Any circuit containing input and output ports can be imported into another circuit as an IC block via the <strong>Subcircuit</strong> tool or placed directly from the sidebar library.</p>
+<p>Any circuit with input and output ports can be imported as an IC block into other circuits, supporting arbitrary hierarchical composition.</p>
 </main>
 <footer>
 	<script src="https://giscus.app/client.js"
