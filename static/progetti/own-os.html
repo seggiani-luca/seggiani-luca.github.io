@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Luca Seggiani</title>
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- gfonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+
+<!-- prism -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>Prism.plugins.autoloader.languages_path ="https://cdn.jsdelivr.net/npm/prismjs/components/";</script>
+</head>
+<body>
+<header>
+	<a href="/">
+		<h1>Luca Seggiani</h1>
+		<p>appunti - codice - musica</p>
+	</a>
+	<nav class="links" aria-label="Links">
+		<a href="https://github.com/seggiani-luca" aria-label="GitHub">
+			<img src="https://cdn.simpleicons.org/github/ffffff" alt="">
+		</a>
+		<a href="https://xeno7.bandcamp.com/" aria-label="Bandcamp">
+			<img src="https://cdn.simpleicons.org/bandcamp/ffffff" alt="">
+		</a>
+		<a href="https://www.youtube.com/@darkside6973" aria-label="YouTube">
+			<img src="https://cdn.simpleicons.org/youtube/ffffff" alt="">
+		</a>
+		<a href="https://soundcloud.com/xenoxxeno" aria-label="SoundCloud">
+			<img src="https://cdn.simpleicons.org/soundcloud/ffffff" alt="">
+		</a>
+		<a href="mailto:seggianiluca2004@gmail.com" aria-label="SoundCloud">
+			<img src="https://cdn.simpleicons.org/gmail/ffffff" alt="">
+		</a>
+	</nav>
+</header>
+<nav>
+<ul>
+<li><a href="/altro.html">altro</a></li>
+<li><a href="/appunti.html">appunti</a></li>
+<li><a href="/blog.html">blog</a></li>
+<li><a href="/progetti.html">progetti</a></li>
+</ul>
+</nav>
+<main>
+<!-- Less headaches than x86! --> 
+<!-- Still plenty of headaches... --> 
+<h1>own-os</h1>
+<p class=subtitle><script>
+(() => {
+    const blurbs = ["Less headaches than x86!", "Still plenty of headaches..."];
+    document.write(blurbs[Math.floor(Math.random() * blurbs.length)]);
+})();
+</script></p>
+<p class=estimate>8 min</p>
+<p>A bare-metal educational operating system for the <strong>ARM Cortex-M3</strong>, running on the <strong>ARM MPS2-AN385</strong> platform via QEMU.</p>
+<p>I wrote this during an Embedded Operating Systems and Architectures course based on Cortex-M3.
+The code is <a href="https://github.com/seggiani-luca/eosa-exercises/tree/51a28c09514eef1e0860b6c706e9260bf01d099f/own-os">here</a>, inside the <a href="https://github.com/seggiani-luca/eosa-exercises">repository</a> of code from the course.
+I also have notes <a href="https://seggiani-luca.github.io/appunti/magistrale/1/embedded-operating-systems-and-architectures.html">here</a>.</p>
+<p>Designed and implemented by <strong>Luca Seggiani</strong> (2026), based on some code by my professor (<a href="https://www.polito.it/personale?p=003272">Stefano Di Carlo</a>, code provided as Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)).</p>
+<h2>Features</h2>
+<ul>
+<li><strong>Privilege Separation</strong>: Kernel runs privileged with the Main Stack Pointer (<code>MSP</code>); user processes run unprivileged in Thread mode using the Process Stack Pointer (<code>PSP</code>).</li>
+<li><strong>Memory Protection (MPU)</strong>: Cortex-M3 MPU isolates each process into an independent 4 KiB partition (stack, data, BSS) marked Execute-Never (<code>XN</code>). Flash is mapped globally read-only.</li>
+<li><strong>Preemptive Round-Robin Scheduler</strong>: Time-sliced multitasking driven by SysTick timer interrupts (100 ms quantum) with an <code>idle</code> task executing low-power wait-for-interrupt (<code>wfi</code>).</li>
+<li><strong>Full Context Switching</strong>: Dual-stack context switching saves and restores callee-saved registers (<code>r4</code>-<code>r11</code>) and hardware exception frames on process stacks (<code>PSP</code>).</li>
+<li><strong>Process State Machine &amp; Blocking Queues</strong>: Supports <code>PROC_RUNNING</code>, <code>PROC_READY</code>, <code>PROC_BLOCKED</code>, and <code>PROC_TERMINATED</code> states with linked-list queues for scheduler runqueues, timer deltas, and peripheral I/O.</li>
+<li><strong>Delta-Timer Blocking Sleep</strong>: <code>sleep(ms)</code> / <code>delay(dev, ms)</code> blocks the calling process inside an ordered kernel delta queue, waking tasks without CPU spin-waiting.</li>
+<li><strong>Blocking Serial I/O</strong>: <code>fread</code> / <code>uart_read</code> puts processes into <code>PROC_BLOCKED</code> when the receive buffer is empty, resuming execution directly via the UART RX interrupt upon incoming data.</li>
+<li><strong>Cooperative Yielding</strong>: <code>yield()</code> syscall allows processes to voluntarily give up the remainder of their timeslice to other ready tasks.</li>
+<li><strong>Hardware Drivers</strong>: Ring-buffered interrupt-driven UARTs (ports 0, 1, 2), SysTick timer, dual CMSDK APB timers, semihosting, and a hardware watchdog serviced via Timer 1.</li>
+<li><strong>Automated Process Generator</strong>: <code>make_procs.py</code> scans user process sources, assigns aligned 4 KiB partitions in the linker script, and generates process table headers.</li>
+<li><strong>Freestanding C Library</strong>: Minimal user runtime providing <code>printf</code>, <code>fprintf</code>, <code>fgets</code>, <code>gets</code>, <code>sleep</code>, <code>yield</code>, <code>terminate</code>, and integer conversion helpers.</li>
+</ul>
+<h2>Architecture &amp; Internals</h2>
+<pre><code>+-------------------------------------------------------------------------+
+|                        User Space (Unprivileged)                        |
+|                                                                         |
+|  +--------------------+   +--------------------+   +-----------------+  |
+|  |     process_a      |   |     process_b      |   |      idle       |  |
+|  | (Thread Mode, PSP) |   | (Thread Mode, PSP) |   | (Low-power WFI) |  |
+|  +---------+----------+   +---------+----------+   +--------+--------+  |
+|            |                        |                       |           |
+|            +-------------------+----+-----------------------+           |
+|                                |                                        |
+|                     System Calls / SysTick Traps                        |
++--------------------------------v----------------------------------------+
+|                        Kernel Space (Privileged)                        |
+|                                                                         |
+|  +-------------------------------------------------------------------+  |
+|  |               Round-Robin Preemptive Scheduler                    |  |
+|  |   - Runqueue: scheduler_process_queue (PROC_READY)                |  |
+|  |   - Context Switch: context_out() [push r4-r11]                   |  |
+|  |                     context_in()  [pop  r4-r11]                   |  |
+|  |   - Active Task: current (PROC_RUNNING)                           |  |
+|  +-------------------------------------------------------------------+  |
+|  |                     Blocking State Subsystems                     |  |
+|  |   - Timer Delta Queue (delay.c): systick_queue, timer0/1_queue   |  |
+|  |   - Device Wait Queues (serial.c): uart0/1/2.rx_queue            |  |
+|  +-------------------------------------------------------------------+  |
+|  | Drivers: CMSDK UART (0/1/2) | SysTick | APB Timers | MPU | Watchdog |
+|  +-------------------------------------------------------------------+  |
+|                          Uses MSP, Handler Mode                         |
++-------------------------------------------------------------------------+
+|               Hardware / QEMU (ARM MPS2-AN385 Cortex-M3)                |
++-------------------------------------------------------------------------+
+</code></pre>
+<h3>Memory &amp; MPU Partitioning</h3>
+<p>The Cortex-M3 Memory Protection Unit (MPU) enforces hardware boundaries between the kernel and user processes:</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Memory</th>
+<th>Base</th>
+<th>Size</th>
+<th>Access</th>
+<th>Exec.</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>FLASH</td>
+<td><code>0x00000000</code></td>
+<td>4 MiB</td>
+<td>RO / RO</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Process</td>
+<td><code>spart</code></td>
+<td>4 KiB</td>
+<td>RW / RW</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Default</td>
+<td>System map</td>
+<td><code>*</code></td>
+<td>—</td>
+<td>Privileged only</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>When the scheduler switches tasks, it reconfigures MPU Region 1 to point to the incoming process partition via <code>init_partition()</code>. Any access outside the 4 KiB boundary or attempts to execute from RAM immediately trigger a <code>MemManage</code> fault.</p>
+<h3>Process Lifecycle &amp; Scheduler</h3>
+<p>Each process is tracked by a <code>process</code> descriptor:</p>
+<pre><code class="language-c">typedef enum {
+    PROC_RUNNING,
+    PROC_READY,
+    PROC_BLOCKED,
+    PROC_TERMINATED
+} process_state;
+
+typedef struct process {
+    uint32_t sp;                     // Saved stack pointer (PSP)
+    const char *name;                // Process identifier
+    process_state state;             // Current execution state
+    union {
+        unsigned int delta;          // Delta time for timer delay queue
+        char *rx_buf;                // Destination buffer for blocked serial read
+    } block;
+    int (*entry)(void);              // Main entry point
+    uintptr_t spart, epart;          // 4 KiB MPU partition bounds
+    uintptr_t estack;                // Initial stack pointer
+    uintptr_t sidata, sdata, edata;  // Initialized data bounds
+    uintptr_t sbss, ebss;            // Zero-initialized BSS bounds
+    struct process *next;            // Next pointer in process queue
+} process;
+</code></pre>
+<h4>Initialization &amp; Boot</h4>
+<ol>
+<li><code>kernel_main()</code> configures fault handlers, UARTs, APB timers, watchdog, and MPU Region 0.</li>
+<li><code>init_processes()</code> loads the process table generated by <code>make_procs.py</code>. For each process:
+<ul>
+<li>Initial data is copied from Flash to RAM (<code>Data_Init</code>), and BSS is zeroed (<code>Bss_Init</code>).</li>
+<li><code>init_stack()</code> formats an initial exception stack frame (<code>r0-r3</code>, <code>r12</code>, <code>lr=exit_process</code>, <code>pc=entry</code>, <code>xpsr=0x01000000</code>) followed by callee-saved registers (<code>r4-r11 = 0</code>), storing the resulting top of stack in <code>proc-&gt;sp</code>.</li>
+<li>The process is set to <code>PROC_READY</code> and queued into <code>scheduler_process_queue</code>.</li>
+</ul>
+</li>
+<li>The first process is popped as <code>current</code>, its MPU partition is loaded, and <code>systick_init(0, 100)</code> starts periodic 100 ms quantum interrupts.</li>
+<li><code>start_process()</code> triggers <code>SYS_START_PROC</code>, switching <code>CONTROL[0] = 1</code> (<code>priv_down</code>), restoring context via <code>context_in</code>, and jumping to unprivileged thread mode.</li>
+</ol>
+<h4>Context Switching (<code>context_out</code> / <code>context_in</code>)</h4>
+<p>Context switching is implemented in assembly (<code>src/kernel/process/process_asm.S</code>):</p>
+<ul>
+<li><strong><code>context_out()</code></strong>: Reads <code>PSP</code>, saves <code>r4</code>-<code>r11</code> using <code>stmdb r0!, {r4-r11}</code>, and updates <code>current-&gt;sp</code>.</li>
+<li><strong><code>context_in()</code></strong>: Loads <code>current-&gt;sp</code>, pops <code>r4</code>-<code>r11</code> using <code>ldmia r0!, {r4-r11}</code>, updates <code>PSP</code>, and sets <code>r0 = 0xFFFFFFFD</code> (<code>EXC_RETURN</code> to unprivileged Thread Mode using PSP).</li>
+<li>When returning from the handler via <code>bx r0</code>, Cortex-M3 hardware automatically restores <code>r0-r3, r12, lr, pc, xPSR</code>.</li>
+</ul>
+<h4>Preemption &amp; Round-Robin Scheduling</h4>
+<ul>
+<li>Every 100 ms, <code>SysTick_Handler</code> fires:
+<ol>
+<li>Calls <code>SysTick_Handler_C()</code>, updating global ticks and calling <code>timer_queue_advance()</code> to wake any sleeping tasks.</li>
+<li>Invokes <code>context_out()</code> to save the interrupted task's state.</li>
+<li>Calls <code>scheduler()</code>:
+<ul>
+<li>If <code>current-&gt;state == PROC_RUNNING</code>, transitions it to <code>PROC_READY</code> and pushes it to the back of <code>scheduler_process_queue</code>.</li>
+<li>Pops the next task from <code>scheduler_process_queue</code> as <code>current</code>.</li>
+<li>Programs MPU Region 1 for the new process and sets its state to <code>PROC_RUNNING</code>.</li>
+</ul>
+</li>
+<li>Invokes <code>context_in()</code> and returns, resuming the scheduled process.</li>
+</ol>
+</li>
+</ul>
+<h3>Blocking Primitives</h3>
+<h4>1. Delta-Timer Sleep (<code>sleep</code> / <code>delay</code>)</h4>
+<p>Instead of spinning, processes block cleanly on timer devices:</p>
+<ul>
+<li>A user process calls <code>sleep(ms)</code> (aliased to <code>delay(SYS_SYSTICK, ms)</code>), triggering <code>SYS_DELAY</code>.</li>
+<li>The kernel runs <code>timer_queue_push()</code> (<code>src/kernel/delay/delay.c</code>):
+<ul>
+<li>Sets <code>current-&gt;state = PROC_BLOCKED</code>.</li>
+<li>Inserts the process into an ordered delta-list where <code>block.delta</code> stores the time remaining relative to preceding tasks.</li>
+<li>Invokes <code>scheduler()</code> to immediately switch to another ready task.</li>
+</ul>
+</li>
+<li>On each timer interrupt (SysTick or APB timers), <code>timer_queue_advance()</code> subtracts elapsed milliseconds from the list head. Any process whose delta drops to 0 is transitioned to <code>PROC_READY</code> and moved back into <code>scheduler_process_queue</code>.</li>
+</ul>
+<h4>2. Blocking Character Read (<code>fread</code> / <code>uart_read</code>)</h4>
+<ul>
+<li>When a process reads from a serial port with <code>fread()</code> or <code>fgets()</code>:
+<ul>
+<li>If characters are present in the internal ring buffer, they are returned immediately.</li>
+<li>If the receive buffer is empty, <code>uart_read()</code> marks <code>current-&gt;state = PROC_BLOCKED</code>, stores the target buffer in <code>current-&gt;block.rx_buf</code>, pushes the process into the device's <code>rx_queue</code>, and invokes <code>scheduler()</code>.</li>
+</ul>
+</li>
+<li>When a byte arrives, <code>UART0RX_Handler</code> checks <code>uart0.rx_queue</code>:
+<ul>
+<li>If a process is waiting, it writes the received byte directly to <code>*proc-&gt;block.rx_buf</code>.</li>
+<li>It writes <code>1</code> into the process's stacked <code>r0</code> return register (<code>((uint32_t*)proc-&gt;sp)[8] = 1</code>).</li>
+<li>Sets <code>proc-&gt;state = PROC_READY</code> and enqueues it into <code>scheduler_process_queue</code>.</li>
+</ul>
+</li>
+</ul>
+<h4>3. Cooperative Yielding (<code>yield</code>)</h4>
+<ul>
+<li>A process can voluntarily relinquish the CPU by calling <code>yield()</code>, which triggers <code>SYS_YIELD</code>.</li>
+<li>The kernel calls <code>scheduler()</code>, moving <code>current</code> from <code>PROC_RUNNING</code> to <code>PROC_READY</code> at the back of the queue and switching to the next ready process.</li>
+</ul>
+<h4>4. Process Termination (<code>terminate</code> / <code>exit_process</code>)</h4>
+<ul>
+<li>When a process finishes or returns from its entry function, it triggers <code>SYS_EXIT_PROC</code> (or calls <code>terminate()</code>).</li>
+<li><code>cleanup_process()</code> logs the partition statistics, marks the state <code>PROC_TERMINATED</code>, and calls <code>scheduler()</code> to proceed with remaining active processes without re-queuing the finished task.</li>
+</ul>
+<h4>5. Idle Task</h4>
+<ul>
+<li>An <code>idle</code> task (<code>src/user/process/idle.c</code>) runs in an infinite <code>wfi()</code> loop. When all user processes are blocked (e.g., sleeping or waiting for keyboard input), the scheduler selects <code>idle</code>, keeping CPU power consumption minimal while waiting for hardware interrupts.</li>
+</ul>
+<h2>Hardware Drivers &amp; Peripherals</h2>
+<table>
+<thead>
+<tr>
+<th>Driver</th>
+<th>Location</th>
+<th>Details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CMSDK UART (0, 1, 2)</strong></td>
+<td><code>src/kernel/driver/serial/</code></td>
+<td>Interrupt-driven serial driver using circular ring buffers (<code>sbuf</code>). Supports non-blocking buffered TX, interrupt-driven RX with blocking process wait-queues, and baud rate configuration.</td>
+</tr>
+<tr>
+<td><strong>SysTick Timer</strong></td>
+<td><code>src/kernel/driver/systick/</code></td>
+<td>24-bit core down-counter driving preemptive scheduler time slicing and the delta-delay queue (<code>systick_queue</code>).</td>
+</tr>
+<tr>
+<td><strong>CMSDK APB Timers</strong></td>
+<td><code>src/kernel/driver/timer/</code></td>
+<td>Dual timers clocked from the 25 MHz system clock. Timer 0 provides a 10 ms periodic tick; Timer 1 runs at 2000 ms and feeds the watchdog.</td>
+</tr>
+<tr>
+<td><strong>Hardware Watchdog</strong></td>
+<td><code>src/kernel/watchdog/</code></td>
+<td>CMSDK Watchdog configured with a 10-second timeout (<code>0x1ACCE551</code> unlock key). Automatically serviced by Timer 1 (<code>watchdog_feed()</code>). Expiry triggers an NMI followed by system reset.</td>
+</tr>
+<tr>
+<td><strong>Semihosting</strong></td>
+<td><code>src/kernel/driver/semihost/</code></td>
+<td>Host debugging channel utilizing ARM <code>BKPT 0xAB</code> calls (<code>SHST_WRITEC</code>, <code>SHST_READC</code>).</td>
+</tr>
+</tbody>
+</table>
+<h2>Automated Process Generation</h2>
+<p>The build system automatically scans and registers user-space applications:</p>
+<pre><code>src/user/process/*.c  (e.g., idle.c, process_a.c, process_b.c)
+        │
+        ▼
+[ make_procs.py ]
+        │
+        ├──► src/scripts/proc_lscript.ld  (Calculates 4 KiB alignments &amp; section layouts)
+        └──► src/user/process/process.h   (Declares extern bounds &amp; init_process_table)
+</code></pre>
+<p>At build time:</p>
+<ol>
+<li><code>src/scripts/make_procs.py</code> discovers all <code>.c</code> files in <code>src/user/process/</code>.</li>
+<li>Generates linker sections for each process containing its stack (<code>1 KiB</code>), data, BSS, and padding up to <code>0x1000</code> (4 KiB).</li>
+<li>Produces <code>process.h</code> defining <code>init_process_table()</code> with entry functions (<code>&lt;name&gt;_main</code>) and boundary symbols.</li>
+</ol>
+<h2>User Runtime &amp; Standard Library</h2>
+<p>User tasks include <code>&lt;lib.h&gt;</code> (<code>src/user/include/lib.h</code>) for standard library capabilities:</p>
+<ul>
+<li><strong>I/O &amp; Formatted Output</strong>:
+<ul>
+<li><code>printf(fmt, ...)</code>: Print to default UART0 console.</li>
+<li><code>fprintf(dev, fmt, ...)</code>: Print to a specific character device (<code>SYS_SERIAL0</code>, <code>SYS_SERIAL1</code>, <code>SYS_SERIAL2</code>, <code>SYS_SEMIHOST</code>).</li>
+<li>Supported specifiers: <code>%s</code> (string), <code>%d</code> / <code>%i</code> (signed integer), <code>%u</code> (unsigned integer), <code>%x</code> (hex word with <code>0x</code>), <code>%c</code> (char), <code>%%</code> (literal percent).</li>
+<li><code>fputc(dev, c)</code>, <code>fputs(dev, s)</code>, <code>fputi(dev, n)</code>, <code>fputu(dev, u)</code>, <code>fputx(dev, w)</code>.</li>
+</ul>
+</li>
+<li><strong>Interactive Line Reading</strong>:
+<ul>
+<li><code>gets(buf, siz)</code> / <code>fgets(dev, buf, siz)</code>: Line-buffered input supporting character echoing, newline handling (<code>\r</code>, <code>\n</code>), and backspace editing (<code>\b</code>, ASCII 127). Blocks when no input is ready.</li>
+</ul>
+</li>
+<li><strong>Timing &amp; Scheduling</strong>:
+<ul>
+<li><code>sleep(ms)</code>: Blocks the current process for <code>ms</code> milliseconds using the SysTick delta queue.</li>
+<li><code>delay(dev, ms)</code>: Generic timer delay syscall on any supported timer device.</li>
+<li><code>yield()</code>: Voluntarily relinquishes the CPU to the next ready process.</li>
+<li><code>terminate()</code>: Terminates the current process.</li>
+</ul>
+</li>
+<li><strong>Utilities</strong>:
+<ul>
+<li><code>atoi(s)</code>: Convert string to signed integer.</li>
+<li><code>atou(s)</code>: Convert string to unsigned integer.</li>
+</ul>
+</li>
+</ul>
+<h2>Getting Started</h2>
+<h3>Prerequisites</h3>
+<p>Install the ARM embedded toolchain, QEMU ARM emulator, Python 3, and GDB.</p>
+<p><strong>Ubuntu / Debian:</strong></p>
+<pre><code class="language-bash">sudo apt update
+sudo apt install build-essential gcc-arm-none-eabi libnewlib-arm-none-eabi \
+                 qemu-system-arm gdb-multiarch python3 clang-format
+</code></pre>
+<p><strong>Arch Linux:</strong></p>
+<pre><code class="language-bash">sudo pacman -S arm-none-eabi-gcc arm-none-eabi-newlib \
+               qemu-system-arm gdb python clang
+</code></pre>
+<p><strong>macOS:</strong></p>
+<pre><code class="language-bash">brew install --cask gcc-arm-embedded
+brew install qemu python clang-format
+</code></pre>
+<h3>Building &amp; Running</h3>
+<pre><code class="language-bash"># Build kernel binary (out/kernel.axf)
+make
+
+# Run in QEMU
+make run
+</code></pre>
+<p>To exit QEMU, press <code>Ctrl+A</code> then <code>X</code>.</p>
+<blockquote>
+<p><strong>Note:</strong> Secondary UART outputs are logged to files:</p>
+<ul>
+<li>UART1: <code>out/uart1.log</code></li>
+<li>UART2: <code>out/uart2.log</code></li>
+</ul>
+</blockquote>
+<h3>Debugging with GDB</h3>
+<ol>
+<li>
+<p>In one terminal, start QEMU waiting for a GDB connection:</p>
+<pre><code class="language-bash">make debug
+</code></pre>
+</li>
+<li>
+<p>In another terminal, attach GDB:</p>
+<pre><code class="language-bash">make attach
+</code></pre>
+</li>
+</ol>
+<h3>Code Formatting</h3>
+<pre><code class="language-bash">make format
+</code></pre>
+<h2>System Call Reference</h2>
+<p>System calls execute via <code>svc #IMM</code> instructions using standard ARM registers (<code>r0</code>-<code>r2</code> for parameters, return value in <code>r0</code>).</p>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Name</th>
+<th>User API</th>
+<th>Arguments</th>
+<th>Return</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>1</code></td>
+<td><code>SYS_WRITE</code></td>
+<td><code>fwrite</code></td>
+<td><code>r0</code>: dev<br><code>r1</code>: const char *buf<br><code>r2</code>: unsigned int len</td>
+<td>Bytes written</td>
+<td>Writes up to <code>len</code> bytes to a character device.</td>
+</tr>
+<tr>
+<td><code>2</code></td>
+<td><code>SYS_READ</code></td>
+<td><code>fread</code></td>
+<td><code>r0</code>: dev<br><code>r1</code>: char *buf<br><code>r2</code>: unsigned int len</td>
+<td>Bytes read</td>
+<td>Reads up to <code>len</code> bytes from a character device. Blocks if RX buffer is empty.</td>
+</tr>
+<tr>
+<td><code>3</code></td>
+<td><code>SYS_TICK</code></td>
+<td><code>tick</code></td>
+<td><code>r0</code>: dev</td>
+<td>Milliseconds</td>
+<td>Returns elapsed milliseconds from timer device.</td>
+</tr>
+<tr>
+<td><code>4</code></td>
+<td><code>SYS_DELAY</code></td>
+<td><code>delay</code> / <code>sleep</code></td>
+<td><code>r0</code>: dev<br><code>r1</code>: unsigned int ms</td>
+<td><code>0</code></td>
+<td>Blocks calling process in timer delta queue for <code>ms</code> milliseconds.</td>
+</tr>
+<tr>
+<td><code>5</code></td>
+<td><code>SYS_YIELD</code></td>
+<td><code>yield</code></td>
+<td>None</td>
+<td><code>0</code></td>
+<td>Cooperatively yields CPU to the next ready process.</td>
+</tr>
+<tr>
+<td><code>128</code></td>
+<td><code>SYS_START_PROC</code></td>
+<td><code>start_process</code></td>
+<td>None</td>
+<td><code>0</code></td>
+<td>Drops privilege to unprivileged Thread Mode and starts initial process.</td>
+</tr>
+<tr>
+<td><code>129</code></td>
+<td><code>SYS_EXIT_PROC</code></td>
+<td><code>terminate</code></td>
+<td>None</td>
+<td><code>0</code></td>
+<td>Terminates active process, releases partition, and reschedules.</td>
+</tr>
+</tbody>
+</table>
+<p>As more primitives are added, I will update this README (or get an agent to do it, see how good they are at READMEs?).</p>
+<h3>Device Identifiers (<code>src/syscall.h</code>)</h3>
+<h4>Character Devices</h4>
+<ul>
+<li><code>SYS_SERIAL0</code> (<code>1</code>): Primary UART0 interface (stdio console)</li>
+<li><code>SYS_SERIAL1</code> (<code>2</code>): Secondary UART1 interface (<code>out/uart1.log</code>)</li>
+<li><code>SYS_SERIAL2</code> (<code>3</code>): Tertiary UART2 interface (<code>out/uart2.log</code>)</li>
+<li><code>SYS_SEMIHOST</code> (<code>4</code>): Host ARM Semihosting console</li>
+</ul>
+<h4>Timer Devices</h4>
+<ul>
+<li><code>SYS_SYSTICK</code> (<code>1</code>): ARM Core SysTick counter (default for <code>sleep</code>)</li>
+<li><code>SYS_TIMER0</code> (<code>2</code>): CMSDK APB Timer 0</li>
+<li><code>SYS_TIMER1</code> (<code>3</code>): CMSDK APB Timer 1</li>
+</ul>
+<h2>Adding a User Process</h2>
+<p>Creating a new user application requires only creating a C file:</p>
+<ol>
+<li>
+<p>Create a <code>.c</code> file in <code>src/user/process/</code> (e.g., <code>src/user/process/process_c.c</code>):</p>
+<pre><code class="language-c">#include &quot;../include/lib.h&quot;
+
+int process_c_main(void) {
+    printf(&quot;Process C started!\n&quot;);
+
+    for (int i = 0; i &lt; 5; i++) {
+        printf(&quot;Process C: iteration %d\n&quot;, i);
+        sleep(500); // Blocks without consuming CPU cycles
+    }
+
+    printf(&quot;Process C yielding...\n&quot;);
+    yield();
+
+    printf(&quot;Process C exiting.\n&quot;);
+    return 0; // Triggers SYS_EXIT_PROC automatically
+}
+</code></pre>
+</li>
+<li>
+<p>Rebuild and execute:</p>
+<pre><code class="language-bash">make run
+</code></pre>
+</li>
+</ol>
+<p><code>make_procs.py</code> automatically incorporates the new source, allocates an MPU partition slot, updates the linker script, and appends the process to the startup queue.</p>
+<h2>Repository Structure</h2>
+<pre><code>.
+├── Makefile                     # Build rules, QEMU runner, GDB targets
+├── .clang-format                # Code formatting configuration
+├── README.md                    # Project documentation
+├── src
+│   ├── syscall.h                # System call IDs and peripheral device aliases
+│   │
+│   ├── kernel                   # Core Kernel
+│   │   ├── kernel.c             # Kernel initialization and boot sequence
+│   │   ├── startup/             # Reset handler, ISR vector table, Data/BSS init
+│   │   ├── handler/             # Fault handlers (HardFault, MemManage, Bus, Usage)
+│   │   ├── memory/              # MPU configuration and dynamic partition switching
+│   │   ├── process/             # Process tables, runqueues, context_in / context_out
+│   │   ├── syscall/             # SVC handler, syscall table, and dispatcher
+│   │   ├── delay/               # Timer delta queue implementation
+│   │   ├── control/             # CPU privilege register (CONTROL) helpers
+│   │   ├── irq/                 # Interrupt masking (PRIMASK save/restore)
+│   │   ├── wfi/                 # Low-power WFI wrapper
+│   │   ├── watchdog/            # Hardware watchdog driver
+│   │   ├── log/                 # Kernel logger (kprintf)
+│   │   ├── driver/              # UART, SysTick, APB timers, Semihosting
+│   │   └── include/             # Kernel header definitions
+│   │
+│   ├── user                     # User Space
+│   │   ├── process/             # User applications (idle.c, process_a.c, process_b.c, ...)
+│   │   │   └── process.h        # [Generated] Process table and descriptor headers
+│   │   ├── lib/                 # User-space runtime library
+│   │   │   ├── lib_asm.S        # Syscall assembly wrappers (fwrite, fread, delay, yield, ...)
+│   │   │   ├── stdio/           # Buffered I/O (printf, fprintf, gets, fgets)
+│   │   │   ├── format/          # Formatted string printers (vformat, lformat)
+│   │   │   └── util/            # Integer parsing (atoi, atou)
+│   │   └── include/
+│   │       └── lib.h            # User-space library API
+│   │
+│   └── scripts                  # Build &amp; Tooling
+│       ├── kern_lscript.ld      # Kernel base linker script
+│       ├── proc_lscript.ld      # [Generated] Process partitions linker script
+│       └── make_procs.py        # Automatic process partition code generator
+│
+└── out/                         # Compilation artifacts and logs
+</code></pre>
+</main>
+<footer>
+	<script src="https://giscus.app/client.js"
+			data-repo="seggiani-luca/seggiani-luca.github.io"
+			data-repo-id="R_kgDOP2TEAQ"
+			data-category="Announcements"
+			data-category-id="DIC_kwDOP2TEAc4DBWu5"
+			data-mapping="pathname"
+			data-strict="0"
+			data-reactions-enabled="0"
+			data-emit-metadata="0"
+			data-input-position="top"
+			data-theme="dark_dimmed"
+			data-lang="it"
+			crossorigin="anonymous"
+			async>
+	</script>
+	<p>Luca Seggiani - 2026</p>
+</footer>
+</body>

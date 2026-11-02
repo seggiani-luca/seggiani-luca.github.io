@@ -1,3 +1,7 @@
+* {
+    box-sizing: border-box;
+}
+
 :root {
 	/* colors */
 	--page-bg:   #142038;
@@ -151,7 +155,7 @@ a:hover {
 	text-decoration: underline;
 }
 
-h1, h2, h3 {
+h1, h2, h3, h4{
 	padding: 5px;
 	padding-left: 10px;
 	padding-right: 10px;
@@ -169,7 +173,7 @@ h1, h2, h3 {
 	font-size: 18px;
 }
 
-h3 {
+h3, h4 {
 	font-size: 16px;
 }
 
@@ -289,6 +293,30 @@ footer {
 		width: 44px;
 		height: 15px;
 	}
+}
+
+/* tables */
+
+table {
+    width: 100%;
+    margin: 10px 0;
+    border-collapse: collapse;
+    table-layout: auto;
+
+}
+
+th, td {
+    text-align: left;
+}
+
+th {
+    font-weight: 600;
+    background: var(--header-bg);
+    border-bottom: 1px solid var(--fg);
+}
+
+tbody tr:nth-child(even) {
+    background: var(--code-bg);
 }
 
 /* code */
