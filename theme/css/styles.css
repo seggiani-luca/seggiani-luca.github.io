@@ -307,6 +307,8 @@ table {
 
 th, td {
     text-align: left;
+	padding: 5px;
+	border: solid black 1px;
 }
 
 th {
