@@ -20,7 +20,7 @@ Usando un linguaggio di scripting a parte, invece, con i suoi hook al motore ver
 
 Questa semplice decisione mi ha portato in una *rabbit hole* gigantesca da cui forse sto uscendo solo adesso.
 
-## Che succede?
+## In principio 
 
 Prima idea: uso il [Lua](https://www.lua.org/).
 Se va bene per Roblox, di certo andrà bene anche per me, no?
@@ -39,7 +39,7 @@ E quindi mi sono messo a scrivere la mia DSL customizzata, pensata solo per il m
 Il problema è che la cosa era effettivamente abbastanza complicata.
 Mi serviva un linguaggio su cui basarmi, semplicissimo da interpretare ed eseguire, in modo da poterne scrivere un semplice interprete.
 
-## Il Lisp entra in scena
+## Entra in gioco il Lisp 
 
 Probabilmente a questo punto dell'articolo vi conviene chiudere questa scheda, aprire [questa](https://en.wikipedia.org/wiki/Lisp_(programming_language)), e farvi tutto il pippone sul Lisp che vi porterà a leggervi tutto il [SICP](https://web.mit.edu/6.001/6.037/sicp.pdf).
 Se invece volete la mia (grossolana ma veloce) descrizione di ciò di cui stiamo parlando, tenetevi forte.
@@ -48,7 +48,7 @@ Se invece volete la mia (grossolana ma veloce) descrizione di ciò di cui stiamo
 
 Lisp è una famiglia di linguaggi di programmazione nata alla fine degli anni '50, ideata da [John McCarthy](https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)) per la manipolazione di espressioni simboliche. Il nome deriva da *LISt Processing*: le liste sono infatti una delle strutture fondamentali su cui si basa il linguaggio.
 
-La prima cosa che salta all'occhio è la sintassi. In Lisp, le espressioni vengono scritte usando la notazione prefissa: l'operatore precede i suoi argomenti.
+La prima cosa che salta all'occhio è la sintassi. In Lisp, le espressioni vengono scritte usando la notazione prefissa (a volte detta *notazione polacca*. cercalo, è vero!): l'operatore precede i suoi argomenti.
 
 Per esempio, la classica operazione:
 
@@ -62,7 +62,7 @@ diventa:
 (+ 2 (* 3 4))
 ```
 
-Le parentesi indicano esplicitamente come raggruppare le operazioni. Niente precedenze da ricordare, niente ambiguità: l'interprete deve soltanto leggere una lista e applicare l'operatore ai suoi argomenti.
+Le parentesi indicano esplicitamente come raggruppare le operazioni. La parola d'ordine è *niente ambiguità*: l'interprete deve soltanto leggere una lista e applicare l'operatore ai suoi argomenti.
 
 Ma la vera particolarità di Lisp non è la notazione. È il fatto che **il codice e i dati condividono la stessa rappresentazione**.
 
@@ -135,7 +135,7 @@ restituisce `(2 3)`.
 Naturalmente Lisp offre molte altre funzionalità, ma per quello che ci interessa possiamo fermarci qui. Abbiamo già gli strumenti per costruire espressioni, modificarle e valutarle.
 Ed è proprio questa possibilità che rende Lisp interessante per il nostro caso: possiamo scrivere codice che genera altro codice.
 
-E questa la parte interessante: **il codice è fatto della stessa struttura dei dati**.
+È questa la parte interessante: **il codice è fatto della stessa struttura dei dati**.
 Gli informatici hanno una parola complicata per questo concetto.
 In soldoni possiamo dirla così:
 
@@ -147,7 +147,7 @@ Quando abbiamo in mano un oggetto Lisp, questo può essere qualsiasi cosa, da un
 Non c'è assolutamente nessuna differenza.
 Questo rende la programmazione dinamica una caratteristica fondamentale del linguaggio.
 
-## Non sono il primo ad averci pensato 
+## Colpo di scena
 
 A questo punto potrei anche mettermi a raccontarvi come ho implementato il mio interprete, ma c'è una deviazione interessante da fare prima.
 
@@ -224,7 +224,7 @@ Il compilatore si occupa di tradurre queste astrazioni in codice macchina, lasci
 
 ### Scene
 
-*Scene* non fa tutte queste cose, anche perchè, sviluppandolo, sono partito di base con l'idea di *farlo funzionare*.
+*Scene* non fa tutte queste cose, anche perchè, sviluppandolo, sono partito di base con l'idea di *farlo funzionare*, ed era già tanto.
 Ad alcune cose, però, ci sono arrivato pure io.
 
 Intanto, l'idea di avere codice manipolabile direttamente nel linguaggio è estremamente comodo.
@@ -313,7 +313,7 @@ Per ora Scene non permette di generarne di nuovi a tempo di esecuzione, quindi c
 ; In ogni caso, una prima versione di Scene il costrutto "list" non lo
 ; prevedeva proprio, per cui questo codice non è così lontano dalla realtà.
 
-; Anche nil va definito!
+; Anche nil va definito! La lista vuota, equivalente a NULL in C
 (define nil ())
 
 ; Una lista di simboli, va definita a priori in quanto, per ora, in Scene non
@@ -452,7 +452,7 @@ Abbiamo fatto qualcosa di simile in *Scene*, ma lì non esistevano le macro: sfr
 
 Passiamo adesso al codice di Gavin.
 Questo è un esempio che fa nel suo articolo.
-L'ho spudoratamente copiato per mostrare com il Lisp può *estendersi* da solo, senza dover rendere l'interprete stesso più complicato.
+L'ho spudoratamente copiato per mostrare come il Lisp può *estendersi* da solo, senza dover rendere l'interprete stesso più complicato.
 
 L'argomento è l'implementazione di `cond`, una struttura di controllo presente in diversi dialetti Lisp.
 Invece di limitarci a scrivere una sequenza di `if`, vorremmo poter esprimere qualcosa del genere:
