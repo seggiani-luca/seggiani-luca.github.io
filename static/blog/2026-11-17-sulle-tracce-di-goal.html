@@ -73,7 +73,7 @@ Se voglio usare questo motore per scrivere videogiochi, ho pensato, la logica di
 Ogni volta dovrei andare a modificare il codice, ricompilare, il motore andrebbe &quot;piegato&quot; subito a qualsiasi gioco mi venisse in mente di sviluppare, e insomma sarebbe un paradigma piuttosto brutto.
 Usando un linguaggio di scripting a parte, invece, con i suoi hook al motore vero e proprio, posso fare le cose comodamente da un linguaggio di alto livello, mentre il motore scritto in C fa il lavoro sporco.</p>
 <p>Questa semplice decisione mi ha portato in una <em>rabbit hole</em> gigantesca da cui forse sto uscendo solo adesso.</p>
-<h2>Che succede?</h2>
+<h2>In principio</h2>
 <p>Prima idea: uso il <a href="https://www.lua.org/">Lua</a>.
 Se va bene per Roblox, di certo andrà bene anche per me, no?</p>
 <p>Scherzi a parte, il Lua è scritto per essere incluso in applicazioni C, è facile, veloce, semplice ed estendibile.
@@ -87,19 +87,19 @@ Era la scelta più compatibile, e anche la più moralmente valida in quanto non 
 E quindi mi sono messo a scrivere la mia DSL customizzata, pensata solo per il mio motore.
 Il problema è che la cosa era effettivamente abbastanza complicata.
 Mi serviva un linguaggio su cui basarmi, semplicissimo da interpretare ed eseguire, in modo da poterne scrivere un semplice interprete.</p>
-<h2>Il Lisp entra in scena</h2>
+<h2>Entra in gioco il Lisp</h2>
 <p>Probabilmente a questo punto dell'articolo vi conviene chiudere questa scheda, aprire <a href="https://en.wikipedia.org/wiki/Lisp_(programming_language)">questa</a>, e farvi tutto il pippone sul Lisp che vi porterà a leggervi tutto il <a href="https://web.mit.edu/6.001/6.037/sicp.pdf">SICP</a>.
 Se invece volete la mia (grossolana ma veloce) descrizione di ciò di cui stiamo parlando, tenetevi forte.</p>
 <h3>Guida sintetica al Lisp</h3>
 <p>Lisp è una famiglia di linguaggi di programmazione nata alla fine degli anni '50, ideata da <a href="https://en.wikipedia.org/wiki/John_McCarthy_(computer_scientist)">John McCarthy</a> per la manipolazione di espressioni simboliche. Il nome deriva da <em>LISt Processing</em>: le liste sono infatti una delle strutture fondamentali su cui si basa il linguaggio.</p>
-<p>La prima cosa che salta all'occhio è la sintassi. In Lisp, le espressioni vengono scritte usando la notazione prefissa: l'operatore precede i suoi argomenti.</p>
+<p>La prima cosa che salta all'occhio è la sintassi. In Lisp, le espressioni vengono scritte usando la notazione prefissa (a volte detta <em>notazione polacca</em>. cercalo, è vero!): l'operatore precede i suoi argomenti.</p>
 <p>Per esempio, la classica operazione:</p>
 <pre><code class="language-c">2 + 3 * 4
 </code></pre>
 <p>diventa:</p>
 <pre><code class="language-lisp">(+ 2 (* 3 4))
 </code></pre>
-<p>Le parentesi indicano esplicitamente come raggruppare le operazioni. Niente precedenze da ricordare, niente ambiguità: l'interprete deve soltanto leggere una lista e applicare l'operatore ai suoi argomenti.</p>
+<p>Le parentesi indicano esplicitamente come raggruppare le operazioni. La parola d'ordine è <em>niente ambiguità</em>: l'interprete deve soltanto leggere una lista e applicare l'operatore ai suoi argomenti.</p>
 <p>Ma la vera particolarità di Lisp non è la notazione. È il fatto che <strong>il codice e i dati condividono la stessa rappresentazione</strong>.</p>
 <p>Una lista può contenere numeri:</p>
 <pre><code class="language-lisp">(1 2 3)
@@ -139,7 +139,7 @@ Se invece volete la mia (grossolana ma veloce) descrizione di ciò di cui stiamo
 <p>restituisce <code>(2 3)</code>.</p>
 <p>Naturalmente Lisp offre molte altre funzionalità, ma per quello che ci interessa possiamo fermarci qui. Abbiamo già gli strumenti per costruire espressioni, modificarle e valutarle.
 Ed è proprio questa possibilità che rende Lisp interessante per il nostro caso: possiamo scrivere codice che genera altro codice.</p>
-<p>E questa la parte interessante: <strong>il codice è fatto della stessa struttura dei dati</strong>.
+<p>È questa la parte interessante: <strong>il codice è fatto della stessa struttura dei dati</strong>.
 Gli informatici hanno una parola complicata per questo concetto.
 In soldoni possiamo dirla così:</p>
 <ol>
@@ -150,7 +150,7 @@ In soldoni possiamo dirla così:</p>
 <p>Quando abbiamo in mano un oggetto Lisp, questo può essere qualsiasi cosa, da un semplice numero a un intero altro programma, scritto in Lisp.
 Non c'è assolutamente nessuna differenza.
 Questo rende la programmazione dinamica una caratteristica fondamentale del linguaggio.</p>
-<h2>Non sono il primo ad averci pensato</h2>
+<h2>Colpo di scena</h2>
 <p>A questo punto potrei anche mettermi a raccontarvi come ho implementato il mio interprete, ma c'è una deviazione interessante da fare prima.</p>
 <p>Noi eravamo partiti con l'idea di implementare un linguaggio di scripting per i giochini.
 Quelli dove salti sulle tartarughe, spari ai nazisti, ecc...
@@ -201,7 +201,7 @@ Si finisce per costruire macchine a stati, gestire manualmente contatori di prog
 <p>Il risultato è un dialetto Lisp compilato, dotato di macro, gestione automatica dello stato degli oggetti, blocchi di esecuzione, thread leggeri ed eventi.
 Il compilatore si occupa di tradurre queste astrazioni in codice macchina, lasciando al programmatore una rappresentazione molto più vicina al comportamento che vuole ottenere.</p>
 <h3>Scene</h3>
-<p><em>Scene</em> non fa tutte queste cose, anche perchè, sviluppandolo, sono partito di base con l'idea di <em>farlo funzionare</em>.
+<p><em>Scene</em> non fa tutte queste cose, anche perchè, sviluppandolo, sono partito di base con l'idea di <em>farlo funzionare</em>, ed era già tanto.
 Ad alcune cose, però, ci sono arrivato pure io.</p>
 <p>Intanto, l'idea di avere codice manipolabile direttamente nel linguaggio è estremamente comodo.
 Io, da umile &quot;programmatore C&quot;, avevo accettato che scrivere un personaggio di gioco significa scrivere una grande macchina a stati.
@@ -267,7 +267,7 @@ Per ora Scene non permette di generarne di nuovi a tempo di esecuzione, quindi c
 ; In ogni caso, una prima versione di Scene il costrutto &quot;list&quot; non lo
 ; prevedeva proprio, per cui questo codice non è così lontano dalla realtà.
 
-; Anche nil va definito!
+; Anche nil va definito! La lista vuota, equivalente a NULL in C
 (define nil ())
 
 ; Una lista di simboli, va definita a priori in quanto, per ora, in Scene non
@@ -395,7 +395,7 @@ Immaginiamo di voler sommare due vettori.</p>
 Abbiamo fatto qualcosa di simile in <em>Scene</em>, ma lì non esistevano le macro: sfruttavamo il meccanismo (quasi) equivalente della forma speciale <code>eval</code>, che permette di valutare un'espressione a tempo di esecuzione, come fosse codice.</p>
 <p>Passiamo adesso al codice di Gavin.
 Questo è un esempio che fa nel suo articolo.
-L'ho spudoratamente copiato per mostrare com il Lisp può <em>estendersi</em> da solo, senza dover rendere l'interprete stesso più complicato.</p>
+L'ho spudoratamente copiato per mostrare come il Lisp può <em>estendersi</em> da solo, senza dover rendere l'interprete stesso più complicato.</p>
 <p>L'argomento è l'implementazione di <code>cond</code>, una struttura di controllo presente in diversi dialetti Lisp.
 Invece di limitarci a scrivere una sequenza di <code>if</code>, vorremmo poter esprimere qualcosa del genere:</p>
 <pre><code class="language-lisp">(cond

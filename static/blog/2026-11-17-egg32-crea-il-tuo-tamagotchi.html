@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Luca Seggiani</title>
+<link rel="stylesheet" href="/css/styles.css">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- gfonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap" rel="stylesheet">
+
+<!-- prism -->
+<script src="https://cdn.jsdelivr.net/npm/prismjs/prism.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/prismjs/plugins/autoloader/prism-autoloader.min.js"></script>
+<script>Prism.plugins.autoloader.languages_path ="https://cdn.jsdelivr.net/npm/prismjs/components/";</script>
+</head>
+<body>
+<header>
+	<a href="/">
+		<h1>Luca Seggiani</h1>
+		<p>appunti - codice - musica</p>
+	</a>
+	<nav class="links" aria-label="Links">
+		<a href="https://github.com/seggiani-luca" aria-label="GitHub">
+			<img src="https://cdn.simpleicons.org/github/ffffff" alt="">
+		</a>
+		<a href="https://xeno7.bandcamp.com/" aria-label="Bandcamp">
+			<img src="https://cdn.simpleicons.org/bandcamp/ffffff" alt="">
+		</a>
+		<a href="https://www.youtube.com/@darkside6973" aria-label="YouTube">
+			<img src="https://cdn.simpleicons.org/youtube/ffffff" alt="">
+		</a>
+		<a href="https://soundcloud.com/xenoxxeno" aria-label="SoundCloud">
+			<img src="https://cdn.simpleicons.org/soundcloud/ffffff" alt="">
+		</a>
+		<a href="mailto:seggianiluca2004@gmail.com" aria-label="SoundCloud">
+			<img src="https://cdn.simpleicons.org/gmail/ffffff" alt="">
+		</a>
+	</nav>
+</header>
+<nav>
+<ul>
+<li><a href="/altro.html">altro</a></li>
+<li><a href="/appunti.html">appunti</a></li>
+<li><a href="/blog.html">blog</a></li>
+<li><a href="/progetti.html">progetti</a></li>
+</ul>
+</nav>
+<main>
+<!-- Ho imparato il CAD! -->
+<!-- 3 tasti che fanno click clack. -->
+<h1>egg32: crea il tuo Tamagotchi</h1>
+<p class=subtitle><script>
+(() => {
+    const blurbs = ["Ho imparato il CAD!", "3 tasti che fanno click clack."];
+    document.write(blurbs[Math.floor(Math.random() * blurbs.length)]);
+})();
+</script></p>
+<p class=estimate>14 min</p>
+<p>Nell'ultimo mese ho speso una quantita considerevole di tempo a lavorare a questo progetto, <strong>egg32</strong>.
+C'è una repo <a href="https://github.com/seggiani-luca/egg32/">qui</a>, con un README (in inglese).
+Oggi ne voglio parlare un po' perché è stato divertente, mi ha messo alla prova e mi ha permesso di esercitare (e in verità apprendere) diverse abilità.</p>
+<h2>Che cos'è?</h2>
+<p>Presente il <a href="https://en.wikipedia.org/wiki/Tamagotchi">Tamagotchi</a>?</p>
+<p><img src="https://upload.wikimedia.org/wikipedia/commons/f/f2/Tamagotchi_0124_ubt.jpeg" alt="Tamagotchi" /></p>
+<p>Uovo + Orologio?</p>
+<p>È un marchio di videogiochi tascabili di proprietà della Bandai (oggi Bandai Namco).
+Secondo la Bandai, il nome è la combinazione delle parole <em>tamago</em> (たまご), che significa &quot;uovo&quot;, e <em>uotchi</em> (ウオッチ), che significa &quot;orologio&quot; (presumo da polso).
+Per capirsi, sono questi cosini plasticosi con un display a cristalli liquidi e una MCU (probabilmente qualcosa di simile a un <a href="https://en.wikipedia.org/wiki/MOS_Technology_6502">6502</a> o uno <a href="https://en.wikipedia.org/wiki/Zilog_Z80">Z80</a>? Non so, se qualcuno sa qualcosa scrivetemi).</p>
+<p>Insomma, con l'anniversario di fidanzamento con la mia ragazza alle porte, un caro amico mi ha dato un'idea fantastica: realizzare un clone del Tamagotchi, usando una MCU moderna, per poi regalarlo.
+Senza aver nemmeno mai preso in mano un saldatore, mi sono voluto lanciare in questa avventura.
+Ciò che segue è la descrizione (o forse è meglio dire l'<em>autopsia</em>) di ciò che sono riuscito a costruire.</p>
+<p><img src="/pics/blog/egg32/full.jpg" alt="full_device" /></p>
+<p>egg32 e il suo manuale</p>
+<h2>BOM</h2>
+<p>Prima di tutto ho pensato a quali componenti usare, e quindi a compilare una rudimentale <em>Bill Of Materials</em> da farmi spedire dalla madrepatria cinese.</p>
+<table>
+<thead>
+<tr>
+<th>Componente</th>
+<th>Prezzo</th>
+<th>Quantità</th>
+<th>Descrizione</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESP32-C3 SuperMini</strong></td>
+<td>€10, 2 pz.</td>
+<td>1</td>
+<td>Piccola scheda di sviluppo ESP32 basata su RISC-V, con USB-C. Non è un prodotto standard Espressif, vedi <a href="https://github.com/sidharthmohannair/Tutorial-ESP32-C3-Super-Mini">qui</a></td>
+<td>Montata sul <strong>retro</strong> (<code>B.Cu</code>) del PCB</td>
+</tr>
+<tr>
+<td><strong>Display OLED SSD1306 0.96&quot;</strong></td>
+<td>€10, 6 pz.</td>
+<td>1</td>
+<td>Modulo display monocromatico I2C 128×64 (4 pin). Economico, reperibile su Amazon</td>
+<td>Montato sul <strong>fronte</strong> (<code>F.Cu</code>) del PCB</td>
+</tr>
+<tr>
+<td><strong>Pulsanti tattili</strong></td>
+<td>Boh? Ne ho comprati tipo 100 a due euro, anni fa</td>
+<td>3</td>
+<td>Pulsanti momentanei through-hole da 6×6 mm. I classici che si trovano ovunque</td>
+<td>Pulsante A (Sinistra), Pulsante B (Centro), Pulsante C (Destra)</td>
+</tr>
+<tr>
+<td><strong>Viti / Dadi M2</strong></td>
+<td>Rubati</td>
+<td>4</td>
+<td>Viti M2 (4–6 mm)</td>
+<td>Per fissare il PCB all'interno dell'involucro</td>
+</tr>
+<tr>
+<td><strong>PCB personalizzato</strong></td>
+<td>€0 fabbricazione, €30 spedizioni (ahi!), 5 pz.</td>
+<td>1</td>
+<td>Scheda a doppia faccia (circa 40 × 44 mm)</td>
+<td>File Gerber inclusi in <code>cad/pcb/fab/</code></td>
+</tr>
+<tr>
+<td><strong>Involucro</strong></td>
+<td>Gratis, stampato da un amico</td>
+<td>1</td>
+<td>Guscio a forma di uovo stampato in 3D</td>
+<td>File CAD e STL in <code>cad/enclosure/</code></td>
+</tr>
+<tr>
+<td><strong>Alloggio batterie</strong></td>
+<td>€15, 8 pz.</td>
+<td>1</td>
+<td>Alloggiamento per le batterie AAA, che probabilmente potevo farmi stampare</td>
+<td>Nulla da riportare</td>
+</tr>
+</tbody>
+</table>
+<p>Tutti i componenti sono stati scelti per essere estremamente economici (costo totale della BOM intorno a €15 per unità, che è comunque tanto) e facili da assemblare.
+Il montaggio potrebbe risultare un po' arrangiato, ma l'obiettivo principale era minimizzare le dimensioni della scheda, tenendo conto dei vincoli imposti (utilizzo di componenti esterni economici, niente saldatura SMD perché non sono capace).
+Nemmeno quest'obiettivo, in verità, l'ho raggiunto alla perfezione.
+Capirete perché quando arriverò a parlare della batteria.</p>
+<p><img src="/pics/blog/egg32/disassembled.jpg" alt="everything in the right place" /></p>
+<p>egg32 in mille pezzi</p>
+<p>Per il sourcing mi sono affidato ad Amazon perché volevo fare veloce, probabilmente le stesse cose si trovano a meno su marketplace cinesi come Temu o Aliexpress.
+Le cose più costose sono state le MCU (che sicuramente si trovano a meno su Temu) e le PCB (se non si vedono, probabilmente vale la pena fare i circuiti su perfboard).</p>
+<h2>PCB</h2>
+<p>La prima cosa che ho voluto provare, in quanto volevo imparare come si fa, è stata disegnare e farmi realizzare una PCB personalizzata.
+Per l'EDA ho scelto <a href="https://www.kicad.org/">KiCad</a> perché 1. è gratis 2. sono un socialista, e devo dire che se non per qualche bug di compatibilità con il mio sistema (i use Arch btw) ha funzionato abbastanza bene.</p>
+<p>Del poco che ho capito sul workflow:</p>
+<ul>
+<li>Prima si realizza una schematica del circuito. A quanto pare KiCad ti permette anche di simulare le schematiche con Spice o Qucs, al pari di programmi come LTSPICE;</li>
+<li>Dalla schematica il programma prepara automaticamente una PCB, con tutti i tuoi componenti rappresentati nelle loro dimensioni fisiche. A questo punto si può procedere manualmente con la sbrogliatura di tutte le tracce fra i vari componenti;</li>
+<li>Finita questa operazione, il programma genera 2 tipologie di file: i <em>Gerber</em>, che a quanto ho capito sono semplicemente immagini vettoriali che rappresentano i vari livelli della PCB da stampare, e gli <em>Excellon</em>, che contengono informazioni su quali buchi trapanare sulla scheda.</li>
+</ul>
+<p>Tutti i vari componenti devono essere descritti da una qualche libreria.
+KiCad ha una libreria di built-in molto fornita, ma ho dovuto cercare in rete per le definizioni della mia <a href="https://github.com/mrtnvgr/KiCad_ESP32-C3-SuperMini">MCU</a> e del mio <a href="https://github.com/V01Ddev/kicad-ssd1306-oled-library">display SSD1306</a>.
+Dopo aver saldato tutto, queste sono risultate abbastanza precise (forse quella del display ha qualche millimetro di margine di troppo).</p>
+<p>Le PCB sono su 2 livelli di rame, decsriti da 7 Gerber:</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Descrizione</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>egg32-B_Cu.gbr</code></td>
+<td>Tracce in rame sul lato inferiore (<em>Back Copper</em>) del PCB</td>
+</tr>
+<tr>
+<td><code>egg32-B_Mask.gbr</code></td>
+<td>Maschera di saldatura sul lato inferiore (<em>Back Solder Mask</em>)</td>
+</tr>
+<tr>
+<td><code>egg32-B_Silkscreen.gbr</code></td>
+<td>Serigrafia sul lato inferiore (<em>Back Silkscreen</em>)</td>
+</tr>
+<tr>
+<td><code>egg32-F_Cu.gbr</code></td>
+<td>Tracce in rame sul lato superiore (<em>Front Copper</em>) del PCB</td>
+</tr>
+<tr>
+<td><code>egg32-F_Mask.gbr</code></td>
+<td>Maschera di saldatura sul lato superiore (<em>Front Solder Mask</em>)</td>
+</tr>
+<tr>
+<td><code>egg32-F_Silkscreen.gbr</code></td>
+<td>Serigrafia sul lato superiore (<em>Front Silkscreen</em>)</td>
+</tr>
+<tr>
+<td><code>egg32-Edge_Cuts.gbr</code></td>
+<td>Contorno esterno della scheda e profili di taglio (<em>Edge Cuts</em>)</td>
+</tr>
+</tbody>
+</table>
+<p><img src="/pics/blog/kicad_egg.png" alt="eda" /></p>
+<p>Progetto EDA della scheda di egg32</p>
+<p>Me le sono fatte produrre da <a href="https://www.pcbway.com/">PCBWay</a>, direttamente da Shenzhen, perché confrontati a <a href="https://jlcpcb.com/">JLPCB</a> e altri servizi, anche se si facevano pagare di più le schede vere e proprie, mi costavano meno in spedizioni.
+Fra l'altro, qui c'è una storia interessante.
+Le spese di fabbricazione non le ho pagate perché ho vinto qualche offerta, per cui le schede le ho avute effettivamente gratis.
+Le spedizioni costavano un botto (perché vengono dalla Cina), e io essendo povero ho scelto quelle che costavano di meno.
+Tutto bene fin qui, il problema è che qualche giorno prima della presunta data di arrivo mi scrive FedEx chiedendomi praticamente la cifra che avevo pagato di spedizioni, stavolta di tasse doganali.
+Controllo, e di tasse erano due spicci, mentre mi chiedevano una quindicina di euro per avermi <em>anticipato</em> le tasse doganali.
+A questo punto potevano chiamarmi.
+Ho pure controllato le clausole dell'opzione di spedizione che ho scelto, e non mi sembrava di dovere nulla a nessuno. Boh.
+Ho mandato un po' di mail in giro e nessuno mi è stato di particolare aiuto.
+La cosa interessante e che poi le schede sono arrivate comunque e nessuno mi ha chiesto nulla.
+Per un po' quelli di FedEx mi hanno mandato della mail, e poi hanno smesso.
+Spero che nessuno venga a pignorarmi il letto.</p>
+<p><img src="/pics/blog/egg32/circuit.jpg" alt="motherboard" /></p>
+<p>la scheda madre di egg32</p>
+<h2>Pinout</h2>
+<p>La MCU che ho usato è descritta <a href="https://github.com/sidharthmohannair/Tutorial-ESP32-C3-Super-Mini">qui</a>.
+Sostanzialmente è un core ESP32-C3, su una scheda miniaturizzata ed estremamente minimalista (non sono accessibili nemmeno tutti i pin, non ci sono diodi di protezione, tutto è ridotto all'osso).
+Quello che facevo io era molto semplice, per cui è andata bene così.
+Il pinout che ho scelto è riportato in tabella.
+Si nota che per i 3 pulsanti (come i 3 del Tamagotchi) ho usato i pulldown interni anziché i pullup, semplicemente perché mi andava così e non sapevo usasse fare diversamente.
+Il display è governato attraverso il bus I2C, che fortunatamente i tool di Espressif gestiscono nativamente (avrei implementato il mio firmware per l'I2C, ma non ho avuto il tempo fisico).</p>
+<table>
+<thead>
+<tr>
+<th>Pulsante / Bus</th>
+<th>GPIO ESP32-C3</th>
+<th>Logica hardware</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pulsante A</strong> (Sinistra)</td>
+<td><code>GPIO 3</code></td>
+<td>Attivo HIGH (collegato a 3,3V alla pressione, pulldown interno, risveglio dalla deep sleep abilitato)</td>
+</tr>
+<tr>
+<td><strong>Pulsante B</strong> (Centro)</td>
+<td><code>GPIO 1</code></td>
+<td>Attivo HIGH (collegato a 3,3V alla pressione, pulldown interno, risveglio dalla deep sleep abilitato)</td>
+</tr>
+<tr>
+<td><strong>Pulsante C</strong> (Destra)</td>
+<td><code>GPIO 0</code></td>
+<td>Attivo HIGH (collegato a 3,3V alla pressione, pulldown interno, risveglio dalla deep sleep abilitato)</td>
+</tr>
+<tr>
+<td><strong>I2C SCL</strong></td>
+<td><code>GPIO 5</code></td>
+<td>Clock del display OLED</td>
+</tr>
+<tr>
+<td><strong>I2C SDA</strong></td>
+<td><code>GPIO 6</code></td>
+<td>Dati del display OLED</td>
+</tr>
+<tr>
+<td><strong>Alimentazione</strong></td>
+<td><code>5V</code>, <code>3.3V</code>, <code>GND</code></td>
+<td>Alimentazione tramite USB-C o header J1 (vedere sotto)</td>
+</tr>
+</tbody>
+</table>
+<h2>Batteria</h2>
+<p>Notti insonni le ho passate pensando a come alimentare quest'affare.
+Ora, premetto che io ho studiato (ha!) ingegneria informatica, e quindi di tutte queste cose come i Volt e gli Ampere non ci ho mai capito molto.
+La soluzione più logica, senza saper leggere ne scrivere, mi sembrava una cella al litio da 3.7 Volts normalissima.
+Il problema è che:</p>
+<ul>
+<li>La cella ha bisogno di una circuiteria di controllo per verificare che 1. non si scarichi troppo, sennò diventa inutilizzabile 2. non si carichi troppo, senno scoppia;</li>
+<li>La cella, da 3.7 Volts, deve essere regolata a 3.3 Volts, con un convertitore step-down (tipo un buck converter, ma stando attenti di restare sopra la soglia nominale per il convertitore).</li>
+</ul>
+<p>Questo si traduceva in:</p>
+<ul>
+<li>Realizzare la mia scheda, con queste funzionalità integrate (non sono capace!);</li>
+<li>Usare delle schede già fatte (basate sull'IC [https://www.lcsc.com/product-detail/C440390.html]), e un regolatore esterno. Questo non era ideale per il mio obiettivo originale di mantenere tutto semplice e compatto.</li>
+</ul>
+<p>Frugando fra le specifiche delle schede MCU che avevo comprato (senza nemmeno prestarci troppa attenzione) mi sono accorto che l'ESP32-C3 Super Mini ha un pin chiamato 5V, che a quanto pare è collegato ad un convertitore integrato che accetta un range da circa 4 Volts a circa 6 Volts.
+3 batterie AAA in serie fanno 4.5 Volts, e dovrebbero avere capacità sufficiente a tirare la scheda anche usando, qualche volta, le funzionalità wireless.
+Inoltre non hanno bisogno di convertitori o altri componenti.
+Solo 2 fili collegati a 2 pin.</p>
+<p><img src="/pics/blog/egg32/batteries.jpg" alt="batteries" /></p>
+<p>3 pile bastano e avanzano</p>
+<h2>Alloggiamento</h2>
+<p>Questa era la seconda cosa che volevo &quot;imparare&quot; a fare (da imparare c'è sempre tanto, al massimo mi sono divertito).
+Volevo disegnare il mio alloggiamento in 3D utilizzando un CAD parametrico, e stamparlo in 3D.
+Per il CAD ho scelto <a href="https://www.freecad.org/">FreeCAD</a> per gli stessi motivi di cui sopra.
+È un po' clunky ma l'esperienza tutto sommato è stata quasi più fluida di quella con KiCad.</p>
+<p>Anche qui ho avuto diverse peripezie (dovute principalmente al fatto che non so cosa sto facendo).
+L'unica cosa che mi interessava davvero erano le dimensioni.
+La base è di circa <strong>40 mm x 50 mm</strong>, che è un fattore forma giusto e confortevole nelle mani.
+Il problema, in ogni caso, non è mai stata la base, ma lo spessore.
+Sono riuscito ad arrivare ad uno spessore di circa <strong>37 mm</strong>, che è un po' spesso ma non male, considerando che il diametro di una batteria AAA è già 10.5 mm.</p>
+<p>Ho dovuto abbandonare presto l'idea dell'ovetto rotondo come il Tamagotchi originale, perché con 3 batterie AAA semplicemente non ce n'era lo spazio.
+Ho quindi adottato per un design più simile ad un Game Boy o qualche altra console portatile squadrata.</p>
+<p><img src="/pics/blog/egg32_case.png" alt="case" /></p>
+<p>L'alloggiamento di egg32</p>
+<p>In quello che probabilmente è stato un eccesso di boria da parte mia, ho voluto realizzare il case in 3 componenti:</p>
+<ul>
+<li>Il corpo centrale, con i fori per avvitare la scheda e il pacco batterie. Qui ho dovuto giocare con le tolleranze e gli incastri per diminuire lo spessore del dispositivo;</li>
+<li>Il pannello dell'alloggiamento batterie, che scorre su delle rotaie. All'inizio avevo previsto anche una clip di chiusura, ma alla fine l'attrito stesso delle rotaie è bastato a tenere tutto insieme. Per le tolleranze ho usato un solo valore globale, 0.2 mm, che sembra aver funzionato molto bene;</li>
+<li>Il display è incorniciato da un bezel, che per qualche strano motivo ho voluto fare <em>a incastro</em>. Ho passato una settimana a valutare tutti i tipi di <a href="https://en.wikipedia.org/wiki/Snap-fit">snap fit</a> e alla fine ho optato per un gancio lungo 5.60 mm, spesso 0.9 mm, con un estrusione del gancio di 0.4 mm e probabilmente una deflessione di circa 0.1 - 0.05 mm dall'asse. Questi vengono stampati allineando il piano di stampa al gancio, in modo da avere filamenti continui (più solidi) lungo tutto il corpo del gancio. Questo non lo so perché ho studiato, lo so perché prima li ho stampati nell'altro modo e si sono rotti subito...</li>
+</ul>
+<p><img src="/pics/blog/egg32_case_brokenup.png" alt="exploded view" /></p>
+<p>Esploso dell'alloggiamento</p>
+<h2>Stack tecnologico</h2>
+<p>Non è stato utilizzato alcun software proprietario per realizzare questo progetto:</p>
+<ul>
+<li><strong>Progettazione PCB</strong>: <a href="https://www.kicad.org/">KiCad</a> (schema elettrico, routing, esportazione 3D in STEP).</li>
+<li><strong>Involucro</strong>: <a href="https://www.freecad.org/">FreeCAD</a> (modellazione 3D parametrica ed esportazione STL).</li>
+<li><strong>Pixel art</strong>: <a href="https://www.gimp.org/">GIMP</a> (progetto multilivello dello sprite sheet in <code>eims/data/atlas.xcf</code>).</li>
+<li><strong>Pipeline degli asset</strong>: script Python con <a href="https://python-pillow.org/">Pillow</a> per convertire gli sprite sheet bitmap in array di byte packed a 1 bit, con relative maschere alpha.</li>
+<li><strong>Firmware</strong>: scritto in C con <a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32c3/">ESP-IDF</a> e FreeRTOS.</li>
+</ul>
+<p>Ancora una volta, questa è stata la mia prima esperienza con alcuni di questi strumenti.</p>
+<p>L'unica cosa di cui sono sicuro al 60% che sia corretta è il codice C, e anche quello è stato scritto piuttosto in fretta, nel giro di un paio di settimane.
+I commenti ci sono, e la complessità del codice è abbastanza bassa da poterci mettere mano direttamente e iniziare a smanettarci per aggiungere funzionalità.
+Non ne parlo più di tanto qui perché è abbastanza noioso.
+Forse la logica di base del gioco può essere interessante.</p>
+<h2>Firmware</h2>
+<p>Il firmware è probabilmente la parte più semplice da descrivere, almeno a livello architetturale.
+È scritto in C, utilizzando ESP-IDF e FreeRTOS, e si occupa principalmente di inizializzare le periferiche, gestire il ciclo di vita del dispositivo e delegare la logica vera e propria del gioco ad funzioni specifiche.</p>
+<pre><code class="language-C">/* time counters */
+
+// total accumulated sleep time in rtc memory across timer wakeups
+RTC_DATA_ATTR int64_t rtc_time = 0;
+
+// timestamp of previous frame
+int64_t last_frame_time = 0;
+
+// timestamp of last user input activity
+int64_t last_alive_time = 0;
+
+// monotonic frame counter
+uint64_t frame_idx = 0;
+
+// main application routine
+void app_main(void) {
+	awake_cause cause = time_awake_cause();
+
+	// initialize gpio pins early as they trigger wakeup
+	gpio_init();
+
+	// if woke up via timer, accumulate rtc sleep time and go back to sleep
+	if (cause == CAUSE_TIMER) {
+		rtc_time += SLEEP_TIME;
+		time_deep_sleep();
+	}
+
+	// initialize and clear display
+	display_init();
+	display_clear(0x00);
+
+	signal_msg(AWAKE_MSG);
+
+	// if reset, have the game notice
+	game_awake();
+	if (cause == CAUSE_NONE)
+		game_reset();
+
+	// main application loop
+	for (;;) {
+		int64_t now = time();
+
+		// maintain constant framerate
+		if (now - last_frame_time &gt;= FRAME_PERIOD) {
+			last_frame_time = now;
+
+			display_clear(0x00);
+
+			// calculate real-time delta (including sleep duration) in ms
+			uint64_t rtc_delta = (FRAME_PERIOD + rtc_time) / 1000LL;
+			rtc_time = 0;
+
+			// calculate active in-game delta in ms
+			uint64_t igc_delta = FRAME_PERIOD / 1000LL;
+
+			// tick game logic
+			int alive = game_update(frame_idx++, rtc_delta, igc_delta);
+			if (alive &gt; 0) {
+				last_alive_time = now;
+			}
+
+			// enter sleep on explicit request or inactivity timeout
+			if (alive &lt; 0 || now - last_alive_time &gt; SLEEP_TIMEOUT) {
+				game_sleep();
+				signal_msg(SLEEP_MSG);
+				time_deep_sleep();
+			}
+
+			display_flush();
+		}
+
+		vTaskDelay(pdMS_TO_TICKS(1));
+	}
+}
+</code></pre>
+<p>La funzione principale è <code>app_main()</code>, che viene eseguita all'avvio.
+Per prima cosa viene controllata la causa del risveglio: questo perché una particolarità interessante è la gestione del <em>deep sleep</em>.
+Il dispositivo, dopo un tot. di tempo che è accesso, va in <em>deep sleep</em>, una modalità offerta dal core ESP32-C3 che disattiva tutto il sistema tranne l'RTC e qualche altro componente.
+Prima di farlo, attiva proprio l'RTC, e lo configura per essere risvegliato dopo 10 secondi.
+Quando il dispositivo si risveglia tramite timer, non inizializza nemmeno il display: aggiorna semplicemente un contatore persistente nella memoria RTC (<code>rtc_time</code>) e torna immediatamente a dormire.
+In questo modo è possibile accumulare il tempo trascorso senza tenere la MCU continuamente accesa.</p>
+<p>Al risveglio effettivo viene inizializzato il display, mostrato un breve messaggio di benvenuto e notificato al gioco il risveglio tramite <code>game_awake()</code>.
+Se il dispositivo è stato riavviato anziché risvegliato da una sorgente di wakeup valida, viene anche notificato un reset tramite <code>game_reset()</code>.</p>
+<p>A questo punto entra in funzione il ciclo principale:</p>
+<ul>
+<li>La logica viene aggiornata a intervalli regolari, mantenendo un framerate costante;</li>
+<li>Ad ogni aggiornamento vengono calcolati due delta temporali: uno che include il tempo trascorso anche durante la sospensione (<code>rtc_delta</code>), e uno che considera solamente il tempo di gioco attivo (<code>igc_delta</code>);</li>
+<li>I due valori vengono passati a <code>game_update()</code>, che si occupa di aggiornare lo stato del gioco e restituire informazioni sull'attività dell'utente;</li>
+<li>Se viene richiesto esplicitamente dal gioco, oppure se l'utente rimane inattivo per troppo tempo, il dispositivo mostra un messaggio di saluto, notifica al gioco l'ingresso in sospensione e torna in <em>deep sleep</em>.</li>
+</ul>
+<p>La distinzione fra tempo reale e tempo di gioco attivo è abbastanza importante: permette, ad esempio, di far evolvere le statistiche del personaggio mentre il dispositivo è spento, senza dover simulare tutti i frame che sarebbero stati eseguiti nel frattempo.
+Il fatto che rilevo se c'è stato un reset totale, invece, mi consente di fare cose alla <a href="https://en.wikipedia.org/wiki/Mr._Resetti">Mr. Resetti</a> di Animal Crossing, dove il personaggio del Tamagotchi si <em>rende conto</em> se hai tolto le batterie. Divertente!</p>
+<p>Ho cercato di mantenere il codice piuttosto semplice, separando la gestione dell'hardware dalla logica del gioco.
+Il risultato è che <code>app_main()</code> fa essenzialmente da orchestratore, mentre display, GPIO, gestione del tempo e gameplay sono implementati in moduli distinti.</p>
+<h2>Logica di gioco</h2>
+<p>La logica vera e propria è organizzata in una serie di moduli all'interno di <code>game/</code>.
+Il punto d'ingresso è <code>core.c</code>, che si occupa di inizializzare lo stato del gioco, caricare i dati salvati e richiamare ad ogni frame la funzione associata alla schermata corrente.</p>
+<p>Il gioco è essenzialmente una piccola macchina a stati: ogni schermata (menu principale, inventario, minigioco, evento narrativo...) è gestita da una funzione dedicata.
+uando si seleziona un'opzione, il controllo passa alla funzione corrispondente; quando questa termina, si ritorna allo stato precedente.
+In questo modo le varie funzionalità rimangono abbastanza indipendenti fra loro (dico abbastanza perché in 2 settimane di crunch non sono riuscito a mantenere il tutto particolarmente pulito - mi dispiace!).</p>
+<h2>NVS</h2>
+<p>Per evitare che il personaggio perda la memoria ogni volta che si spegne il dispositivo, ho utilizzato la NVS (<em>Non-Volatile Storage</em>) messa a disposizione da ESP-IDF.</p>
+<p>Il modulo <code>serial.c</code> si occupa di leggere e scrivere i dati relativi alle sessioni di gioco.
+Tutto quello che non viene salvato viene dimenticato subito dopo il reset, quindi è fondamentale salvare tutto.
+Allo stesso tempo, bisogna far attenzione a non salvare troppo spesso, in quanto la NVS (probabilmente un qualche tipo di EEPROM) è deperibile.</p>
+<p>La scrittura avviene principalmente quando il dispositivo entra in deep sleep, mentre alcuni dati — come gli oggetti appena trovati o i nuovi record di gioco — vengono salvati immediatamente.
+In questo modo non è necessario riscrivere continuamente tutta la struttura del personaggio nella flash.</p>
+<p>Il risultato è che, anche togliendo completamente le batterie, il personaggio conserva il proprio nome, la personalità, le statistiche, gli oggetti e l'arredamento.
+In altre parole, è più difficile liberarsene di quanto pensassi.</p>
+<h2>Conclusioni</h2>
+<p>Sono le 2 di notte, ma probabilmente vale la pena spendere qualche parola sull'esperienza tutto sommato.</p>
+<ol>
+<li>Sicuramente ho imparato molto, e la cosa che mi appare più chiara è che c'è ancora molto, molto da imparare (e questo è sempre positivo!). Come prossimo progetto, ad esempio, vorrei risolvere una volta per tutte questa faccenda delle batterie, a costo di ristudiarmi tutti i circuiti buck-boost converter e flyback da capo, in modo da poter la prossima volta usare una semplicissima (e compatta) cella al litio.</li>
+<li>Ho speso tanti soldi. Proabilmente più di quanti fossero necessari. Questo però non ditelo alla mia ragazza!</li>
+<li>Ho potuto confrontarmi con un progetto più &quot;serio&quot; di &quot;ingegneria&quot;, cosa che si porta dietro mille problemi da risolvere e mille omini arrabbiati che ti trattano male sui forum quando cerchi aiuto, che è sempre positivo.</li>
+<li>Profit?</li>
+</ol>
+<p><img src="/pics/blog/egg32/pair.jpg" alt="two_devices" /></p>
+<p>Due egg32 nel loro habitat naturale (la mia scrivania)</p>
+</main>
+<footer>
+	<script src="https://giscus.app/client.js"
+			data-repo="seggiani-luca/seggiani-luca.github.io"
+			data-repo-id="R_kgDOP2TEAQ"
+			data-category="Announcements"
+			data-category-id="DIC_kwDOP2TEAc4DBWu5"
+			data-mapping="pathname"
+			data-strict="0"
+			data-reactions-enabled="0"
+			data-emit-metadata="0"
+			data-input-position="top"
+			data-theme="dark_dimmed"
+			data-lang="it"
+			crossorigin="anonymous"
+			async>
+	</script>
+	<p>Luca Seggiani - 2026</p>
+</footer>
+</body>
